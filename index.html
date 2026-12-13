@@ -50,14 +50,43 @@ function progress(k){
  var h=title(state.g)+' · '+(state.m?'Spell':'Match');
  for(var j=0;j<5;j++)h+='<i class="'+(j<k?'on':j===k?'now':'')+'"></i>';el('track').innerHTML=h
 }
-var gap;
+var gap,roundImages={},imageGroup=-1;
+function roundImage(w,priority){
+ var img=roundImages[w];
+ if(!img || (img.complete && !img.naturalWidth)){
+  img=new Image();
+  img.alt='';
+  img.setAttribute('fetchpriority',priority);
+  roundImages[w]=img;
+  img.src=w+'.png';
+ }
+ return img
+}
+function showPicture(){
+ var group=state.g,scene=el('scene');
+ if(imageGroup!==group){roundImages={};imageGroup=group}
+ var img=roundImage(word,'high');
+ scene.innerHTML='';
+ scene.appendChild(img);
+ function warmRound(){
+  if(imageGroup!==group || scene.firstChild!==img)return;
+  groups[group].forEach(function(w){if(!roundImages[w])roundImage(w,'low')})
+ }
+ img.onload=warmRound;
+ img.onerror=function(){
+  if(scene.firstChild!==img)return;
+  scene.innerHTML='<button style="position:relative;top:35%" onclick="showPicture()">Retry picture</button>';
+  delete roundImages[word]
+ };
+ if(img.complete && img.naturalWidth)warmRound()
+}
 function show(){
  done=false;var a=groups[state.g],m=state.m;
  word=a[m?[3,2,4,0,1][state.q]:state.q];
  var pos=word.length===3?1:Math.floor(Math.random()*word.length);
  gap=word.slice(0,pos)+' _ '+word.slice(pos+1);
  answer=m?word[pos]:word;progress(state.q);
- el('scene').innerHTML=pic(word);
+ showPicture();
  el('promptText').textContent=m?'Fill the gap:  '+gap:'Tap the matching word.';
  var pool=m?('aeiou'.indexOf(answer)>=0?'aeiou':'bcdfghjklmnprstvwxyz').split(''):a;
  var opts=shuffle(pool.filter(function(x){return x!==answer})).slice(0,2);
