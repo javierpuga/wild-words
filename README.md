@@ -1,6 +1,6 @@
-# Word Wilds
+# Wild Words
 
-[Play Word Wilds](https://javierpuga.github.io/word-wilds/)
+[Play Wild Words](https://javierpuga.github.io/word-wilds/)
 
 Match pictures and fill in missing letters across 50 animals and 20 nature words. Each round has five questions. Use Rounds to choose a set and My team to see the animals you have collected.
 
