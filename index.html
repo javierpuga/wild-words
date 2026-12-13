@@ -10,6 +10,9 @@ aside{position:fixed;inset:0;top:0;left:0;width:100%;height:100%;background:#143
 @media(max-width:620px){strong{font-size:23px}strong svg{width:34px;margin-right:3px}header button{font-size:14px;padding:7px}#choices button{font-size:7vw;border-radius:15px}h1{font-size:21px}section{width:95%}.track{margin-top:4vh}#scene img{height:77%;top:13%}#scene:before{bottom:13%}}@media(prefers-reduced-motion:reduce){#scene img{animation:none}}
 #choices.long button:not(.next){font-size:34px}article button.minor,.row button{font-size:17px;padding:10px;margin:6px 4px 15px;background:white;box-shadow:0 3px #203e58}.row{display:flex;align-items:center;text-align:left;margin:0;border-top:1px solid #ddd9c9}.row button{margin:7px 2px 10px;background:#ffdd65}.row button:first-child{margin-left:auto}article div{width:24%;font-size:17px}article{-webkit-overflow-scrolling:touch}#scene b{white-space:nowrap}#scene b svg{display:block}
 @media(max-width:620px){#choices.long button:not(.next){font-size:5.2vw}header span{display:none}strong{font-size:18px}strong svg{width:27px}article div{width:32%}.row,.row button{font-size:14px}.row button{padding:9px 5px}.track{font-size:15px}i{width:15px;height:15px;margin-left:5px}}
+#promptText.spelling{font-size:64px;font-size:clamp(48px,9vh,80px);line-height:1.15;text-align:center;white-space:nowrap;letter-spacing:.045em}
+#promptText .blank{display:inline-block;width:.83em;height:.76em;margin:0 .07em;vertical-align:baseline;border-radius:.13em;background:#ffebaa;border-bottom:.085em solid #1e5475}
+@media(max-width:620px){#promptText.spelling{font-size:15vw}}
 </style>
 <main>
 <svg id="land" viewBox="0 0 1200 800" preserveAspectRatio="none" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -51,7 +54,7 @@ function progress(k){
  var h=title(state.g)+' · '+(state.m?'Spell':'Match');
  for(var j=0;j<5;j++)h+='<i class="'+(j<k?'on':j===k?'now':'')+'"></i>';el('track').innerHTML=h
 }
-var gap,roundImages={},imageGroup=-1;
+var roundImages={},imageGroup=-1;
 function roundImage(w,priority){
  var img=roundImages[w];
  if(!img || (img.complete && !img.naturalWidth)){
@@ -85,10 +88,12 @@ function show(){
  done=false;var a=groups[state.g],m=state.m;
  word=a[m?[3,2,4,0,1][state.q]:state.q];
  var pos=word.length===3?1:Math.floor(Math.random()*word.length);
- gap=word.slice(0,pos)+' _ '+word.slice(pos+1);
  answer=m?word[pos]:word;progress(state.q);
  showPicture();
- el('promptText').textContent=m?'Fill the gap:  '+gap:'Tap the matching word.';
+ var prompt=el('promptText');
+ prompt.className=m?'spelling':'';
+ if(m)prompt.innerHTML=word.slice(0,pos)+'<span class="blank" role="img" aria-label="missing letter"></span>'+word.slice(pos+1);
+ else prompt.textContent='Tap the matching word.';
  var pool=m?('aeiou'.indexOf(answer)>=0?'aeiou':'bcdfghjklmnprstvwxyz').split(''):a;
  var opts=shuffle(pool.filter(function(x){return x!==answer})).slice(0,2);
  opts.push(answer);
@@ -97,7 +102,8 @@ function show(){
 }
 function choose(b){
  if(done)return;
- if(b.textContent!==answer){b.disabled=true;el('promptText').textContent=state.m?'Try again!  '+gap:'Try again. You can do it!';return}
+ if(b.textContent!==answer){b.disabled=true;if(!state.m)el('promptText').textContent='Try again. You can do it!';return}
+ el('promptText').className='';
  done=true;state.won[state.m+word]=true;progress(state.q+1);
  el('promptText').textContent=(!state.m&&wild(state.g)?'You caught '+(/^[aeiou]/.test(word)?'an ':'a '):'Great job! ')+word+'!';
  state.q++;save();el('choices').innerHTML='<button class="next" onclick="advance()">'+(state.q===5?'Finish round':'Next')+'</button>'
