@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Wilds</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font: bold 20px "Arial Rounded MT Bold", "Trebuchet MS",sans-serif;color:#193956;background:#96de64;text-align:center}button{cursor:pointer;color:inherit;font:inherit;background:#fffdf4;border:3px solid #203e58;border-radius:21px;box-shadow:0 5px #203e58;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:11px 20px}button:active{transform:translateY(4px);box-shadow:none}main{position:relative;overflow:hidden;height:100vh;height:100dvh;min-height:560px;display:flex;align-items:center;flex-direction:column;background:linear-gradient(#66cbff,#cff6ff 48%,#aff093 60%,#75cf58)}
+#land{position:absolute;width:100%;height:100%;left:0;top:0}header,.track,#scene,section{position:relative}header{width:94%;max-width:1160px;display:flex;justify-content:space-between;align-items:center;padding:2.5vh 0 0}strong{display:flex;align-items:center;color:#fff;font-size:34px;letter-spacing:-1px;text-shadow:0 3px #235076;-webkit-text-stroke:1px #22456b;font-weight:1000}strong svg{width:51px;margin-right:8px;transform:rotate(-14deg)}header button{font-size:17px;padding:9px 15px;border-radius:30px;box-shadow:0 3px #203e58}header span{font-size:23px;vertical-align:middle}
+.track{display:flex;align-items:center;background:#214668;color:white;border-radius:40px;padding:9px 17px;margin-top:1.6vh;font-size:17px;box-shadow:0 3px #fff6}i{display:inline-block;margin-left:9px;width:19px;height:19px;border-radius:50%;background:#122f4b;border:2px solid #6896ae}i.on{background:#ffcf36;border-color:#fff59b}i.now{border:3px solid white}
+#scene{flex:1;width:100%;min-height:0}#scene img{position:absolute;height:90%;max-width:96%;object-fit:contain;left:50%;top:4%;transform:translateX(-50%);animation:float 3s ease-in-out infinite}#scene:before{content:"";position:absolute;bottom:8%;left:50%;width:26vh;height:8%;border-radius:50%;background:#48893755;transform:translateX(-50%)}#scene b{font-size:22vh;position:absolute;top:46%;left:50%;transform:translate(-50%,-50%)}@keyframes float{50%{transform:translate(-50%,-3%)}}
+section,article{background:#fffbeb;border:4px solid #203e58;border-radius:32px;box-shadow:0 7px #203e58,inset 0 -7px #f2e5bd;width:92%;max-width:720px;padding:2.8vh 3% 3.9vh;margin-bottom:5vh}
+h1{font-size:28px;font-size:clamp(22px,3.8vh,36px);margin:0 0 2.5vh}#choices{display:flex;justify-content:center}#choices button{flex:1;margin:0 1.4%;font-size:44px;font-size:clamp(30px,6.2vh,58px);padding:1.6vh 0;background:white;box-shadow:0 5px #203e58,inset 0 -6px #dbeefa}#choices button:disabled{opacity:.42;background:#ffd8b6}#choices button.next,article button{background:#ffda49;box-shadow:0 5px #203e58,inset 0 -6px #f3ac2e;font-size:26px;max-width:320px}
+aside{position:fixed;inset:0;top:0;left:0;width:100%;height:100%;background:#143555aa;display:flex;justify-content:center;align-items:center}article{max-height:92%;overflow:auto;margin:0}article div{display:inline-block;width:32%;vertical-align:top;margin-bottom:20px}article img{width:100%;display:block}.lock{filter:brightness(0);opacity:.16}p{margin:0 0 18px}small{display:block;margin-top:14px}
+@media(max-width:620px){strong{font-size:23px}strong svg{width:34px;margin-right:3px}header button{font-size:14px;padding:7px}#choices button{font-size:7vw;border-radius:15px}h1{font-size:21px}section{width:95%}.track{margin-top:4vh}#scene img{height:77%;top:13%}#scene:before{bottom:13%}}@media(prefers-reduced-motion:reduce){#scene img{animation:none}}
+#choices.long button:not(.next){font-size:34px}article button.minor,.row button{font-size:17px;padding:10px;margin:6px 4px 15px;background:white;box-shadow:0 3px #203e58}.row{display:flex;align-items:center;text-align:left;margin:0;border-top:1px solid #ddd9c9}.row button{margin:7px 2px 10px;background:#ffdd65}.row button:first-child{margin-left:auto}article div{width:24%;font-size:17px}article{-webkit-overflow-scrolling:touch}#scene b{white-space:nowrap}#scene b svg{display:block}
+@media(max-width:620px){#choices.long button:not(.next){font-size:5.2vw}header span{display:none}strong{font-size:18px}strong svg{width:27px}article div{width:32%}.row,.row button{font-size:14px}.row button{padding:9px 5px}.track{font-size:15px}i{width:15px;height:15px;margin-left:5px}}
+</style>
+<main>
+<svg id="land" viewBox="0 0 1200 800" preserveAspectRatio="none" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<path id="cloud" fill="#fff" d="M0 50Q-8 15 36 20C47 -25 118 -27 129 19Q174 3 185 50Z"/>
+<g id="tree"><path fill="#976445" d="M-20 0L-7 -150H10L21 0Z"/><path fill="#248f72" d="M0 -271Q-36 -265 -66 -175Q-80 -151 -53 -148Q-137 -54 0 -57Q137 -54 53 -148Q80 -151 66 -175Q36 -265 0 -271"/><path fill="#45ba76" d="M0 -271Q-36 -265 -66 -175Q-73 -160 -59 -161Q-19 -160 0 -190Q25 -157 68 -163Q36 -265 0 -271"/><path fill="#93db69" d="M0 -271Q-22 -267 -40 -229Q-6 -222 14 -264Z"/></g>
+<g id="flowers"><path d="M0 0q-15 -40 -24 -31L-8 1M1 0Q7 -36 28 -32L10 2" fill="#59b848"/><path d="M0 -19C-35 -16 -24 -41 -10 -33C-12 -55 10 -55 9 -34C31 -40 26 -15 8 -20Q0 -1 -9 -19" fill="#fffbe4"/><circle cy="-28" r="7" fill="#ffbd26"/></g>
+<path id="glint" fill="#fffbd1" d="M0 -25Q2 -2 17 0Q2 2 0 25Q-2 2 -17 0Q-2 -2 0 -25"/>
+</defs>
+<use xlink:href="#cloud" x="120" y="165"/><use xlink:href="#cloud" transform="translate(860 120) scale(1.45)"/><use xlink:href="#cloud" transform="translate(360 105) scale(.55)"/>
+<path fill="#7cced0" d="M0 400Q150 230 290 334Q405 216 542 379Q680 297 800 345Q912 201 1050 310L1200 234V505H0"/>
+<path fill="#4eb998" d="M0 293Q160 258 401 408Q640 336 820 413Q1055 282 1200 300V525H0"/>
+<use xlink:href="#tree" transform="translate(233 454) scale(.67)"/><use xlink:href="#tree" transform="translate(89 453) scale(1.26)"/><use xlink:href="#tree" transform="translate(962 452) scale(.73)"/><use xlink:href="#tree" transform="translate(1133 454) scale(1.13)"/>
+<path fill="#90df59" d="M0 405Q210 417 404 451Q896 456 1200 386V800H0"/>
+<ellipse cx="600" cy="490" rx="450" ry="82" fill="#c4ef70"/>
+<path fill="#62c75c" d="M0 523Q224 532 350 690Q930 645 1200 492V800H0"/>
+<path fill="#369f68" d="M0 588Q82 548 97 637Q190 609 198 719Q280 690 331 800H0M1200 555Q1100 518 1092 655Q979 612 982 718Q901 702 869 800H1200"/>
+<g id="blooms"><use xlink:href="#flowers" x="137" y="519"/><use xlink:href="#flowers" transform="translate(179 537) scale(.64)"/><use xlink:href="#flowers" x="65" y="698"/><use xlink:href="#flowers" transform="translate(290 487) scale(.52)"/></g><use xlink:href="#blooms" transform="translate(1200 17) scale(-1 1)"/>
+<use xlink:href="#glint" x="345" y="255"/><use xlink:href="#glint" x="844" y="375"/><use xlink:href="#glint" transform="translate(784 202) scale(.64)"/>
+</svg>
+<header><strong><svg viewBox="0 0 60 60" fill="#ffda45" stroke="#203e58" stroke-width="3"><circle cx="10" cy="24" r="7"/><circle cx="25" cy="12" r="8"/><circle cx="43" cy="15" r="8"/><circle cx="52" cy="31" r="6"/><path d="M13 39Q29 10 45 40Q52 59 30 53Q2 59 13 39Z"/></svg>Word Wilds</strong><nav><button onclick="rounds()">Rounds</button> <button onclick="team()">My team</button></nav></header>
+<div class="track" id="track"></div><div id="scene"></div>
+<section><h1 id="promptText" aria-live="polite"></h1><div id="choices"></div></section></main>
+<aside id="overlay" style="display:none" onclick="if(event.target===this)closeTeam()"><article id="panel"></article></aside>
+<script>
+var groups=['bat cat fox bug pig','dog hen rat cow ram','sun ice fog sky mud','bee ant owl yak eel','duck frog crab fish seal','fire rain rock moon star','bear lion goat deer wolf','moth bird mole worm clam','grass water snow wind sand','panda tiger zebra koala horse','sheep mouse hippo otter skunk','cloud wave leaf tree flower','whale shark snail snake eagle','monkey rabbit turtle parrot spider'].map(function(x){return x.split(' ')});
+var nature=[2,5,8,11],pets=[],types=[],state={g:0,m:0,q:0,won:{}},key='wilds50',word,answer,done=false;
+function el(id){return document.getElementById(id)}
+function wild(g){return nature.indexOf(g)<0}
+groups.forEach(function(a,g){if(wild(g))pets=pets.concat(a);else types=types.concat(a)});
+try{var old=JSON.parse(localStorage.getItem(key));if(old&&old.won)state=old}catch(e){}
+Object.keys(state.won).forEach(function(k){if(pets.concat(types).indexOf(k.slice(1))<0)delete state.won[k]});
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
+function pic(w){return '<img alt="" src="'+w+'.png">'}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function title(g){return (wild(g)?'Animals ':'Nature ')+(wild(g)?g+1-nature.filter(function(v){return v<g}).length:nature.indexOf(g)+1)}
+function progress(k){
+ var h=title(state.g)+' · '+(state.m?'Spell':'Match');
+ for(var j=0;j<5;j++)h+='<i class="'+(j<k?'on':j===k?'now':'')+'"></i>';el('track').innerHTML=h
+}
+var gap;
+function show(){
+ done=false;var a=groups[state.g],m=state.m;
+ word=a[m?[3,2,4,0,1][state.q]:state.q];
+ var pos=word.length===3?1:Math.floor(Math.random()*word.length);
+ gap=word.slice(0,pos)+' _ '+word.slice(pos+1);
+ answer=m?word[pos]:word;progress(state.q);
+ el('scene').innerHTML=pic(word);
+ el('promptText').textContent=m?'Fill the gap:  '+gap:'Tap the matching word.';
+ var pool=m?('aeiou'.indexOf(answer)>=0?'aeiou':'bcdfghjklmnprstvwxyz').split(''):a;
+ var opts=shuffle(pool.filter(function(x){return x!==answer})).slice(0,2);
+ opts.push(answer);
+ el('choices').className=!m&&opts.join(' ').split(' ').some(function(x){return x.length>=5})?'long':'';
+ el('choices').innerHTML=shuffle(opts).map(function(x){return '<button onclick="choose(this)">'+x+'</button>'}).join('')
+}
+function choose(b){
+ if(done)return;
+ if(b.textContent!==answer){b.disabled=true;el('promptText').textContent=state.m?'Try again!  '+gap:'Try again. You can do it!';return}
+ done=true;state.won[state.m+word]=true;progress(state.q+1);
+ el('promptText').textContent=(!state.m&&wild(state.g)?'You caught '+(/^[aeiou]/.test(word)?'an ':'a '):'Great job! ')+word+'!';
+ state.q++;save();el('choices').innerHTML='<button class="next" onclick="advance()">'+(state.q===5?'Finish round':'Next')+'</button>'
+}
+function advance(){if(state.q===5)finish();else show()}
+function openPanel(html){el('panel').innerHTML=html;el('panel').scrollTop=0;el('overlay').style.display='flex'}
+function start(g,m){state.g=g;state.m=m;state.q=0;save();el('overlay').style.display='none';show()}
+function finish(){
+ var g=state.g,m=state.m,next=m?(g+1)%groups.length:g;
+ openPanel('<h1>Round complete!</h1><p>'+groups[g].join(' · ')+'</p><button onclick="start('+next+','+(1-m)+')">'+(m?title(next):'Spell these words')+'</button><br><button class="minor" onclick="rounds()">Rounds</button><button class="minor" onclick="team()">My team</button>')
+}
+function closeTeam(){if(state.q===5)finish();else el('overlay').style.display='none'}
+function rounds(){
+ var h='<button class="minor" onclick="closeTeam()">Back</button><h1>Pick a round</h1>';
+ groups.forEach(function(a,g){h+='<p class="row">'+title(g);[0,1].forEach(function(m){var count=a.filter(function(w){return state.won[m+w]}).length;h+='<button onclick="start('+g+','+m+')">'+(m?'Spell':'Match')+' '+(count+'/5')+'</button>'});h+='</p>'});openPanel(h)
+}
+function team(){
+ var caught=pets.filter(function(w){return state.won['0'+w]});
+ openPanel('<button class="minor" onclick="closeTeam()">Back</button><h1>My team · '+caught.length+' / 50</h1><p>'+Object.keys(state.won).length+' of 140 challenges</p>'+(caught.length?caught.map(function(w){return '<div>'+pic(w)+w+'</div>'}).join(''):'<p>Match a word to catch an animal!</p>')+'<br><button onclick="rounds()">Rounds</button>')
+}
+if(state.q===5)finish();else show()
+</script></html>
