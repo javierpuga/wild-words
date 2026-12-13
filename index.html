@@ -43,7 +43,8 @@ groups.forEach(function(a,g){if(wild(g))pets=pets.concat(a);else types=types.con
 try{var old=JSON.parse(localStorage.getItem(key));if(old&&old.won)state=old}catch(e){}
 Object.keys(state.won).forEach(function(k){if(pets.concat(types).indexOf(k.slice(1))<0)delete state.won[k]});
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
-function pic(w){return '<img alt="" src="'+w+'.png">'}
+function pictureUrl(w){return w+'.png'+(w==='horse'?'?v=2a957619':'')}
+function pic(w){return '<img alt="" src="'+pictureUrl(w)+'">'}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function title(g){return (wild(g)?'Animals ':'Nature ')+(wild(g)?g+1-nature.filter(function(v){return v<g}).length:nature.indexOf(g)+1)}
 function progress(k){
@@ -58,7 +59,7 @@ function roundImage(w,priority){
   img.alt='';
   img.setAttribute('fetchpriority',priority);
   roundImages[w]=img;
-  img.src=w+'.png';
+  img.src=pictureUrl(w);
  }
  return img
 }
