@@ -33,9 +33,10 @@ article .reset-dialog{background:none;border:0;box-shadow:none;padding:0;margin:
 .track-dot.completed{background:#e7ad52;border-color:#ac6c31;box-shadow:0 2px 0 #ad6e405c}
 .track-dot.current{outline:1px solid #315f51;outline-offset:1px}
 @media(max-width:620px){.track{gap:8px;padding:8px 9px;font-size:13px;margin-top:2vh}}
-header{column-gap:8px}
-.wordmark{display:block;width:min(165px,33vw);height:auto;flex:none}
-header nav{flex:none}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:8px}
+.wordmark{display:block;grid-column:2;justify-self:center;width:min(165px,33vw);height:auto}
+header nav{grid-column:3;justify-self:end}
+@media(max-width:680px){header{grid-template-columns:1fr;row-gap:8px}.wordmark,header nav{grid-column:1;justify-self:center}}
 </style>
 <main>
 <img id="land" src="paper-meadow.jpg" alt="" aria-hidden="true">
