@@ -38,13 +38,13 @@ aside{position:fixed;inset:0;top:0;left:0;width:100%;height:100%;background:#143
 <section><h1 id="promptText" aria-live="polite"></h1><div id="choices"></div></section></main>
 <aside id="overlay" style="display:none" onclick="if(event.target===this)closeTeam()"><article id="panel"></article></aside>
 <script>
-var groups=['bat cat fox bug pig','dog hen rat cow ram','sun ice fog sky mud','bee ant owl yak eel','duck frog crab fish seal','fire rain rock moon star','bear lion goat deer wolf','moth bird mole worm clam','grass water snow wind sand','panda tiger zebra koala horse','sheep mouse hippo otter skunk','cloud wave leaf tree flower','whale shark snail snake eagle','monkey rabbit turtle parrot spider'].map(function(x){return x.split(' ')});
+var groups=['bat cat fox dog pig','fly hen rat cow ram','sun ice fog sky mud','bee ant owl yak eel','duck frog crab fish seal','fire rain rock moon star','bear lion goat deer wolf','moth bird mole worm clam','grass water snow wind sand','panda tiger shark koala horse','sheep mouse hippo otter skunk','cloud wave leaf tree flower','whale zebra snail snake eagle','monkey rabbit turtle parrot spider'].map(function(x){return x.split(' ')});
 var nature=[2,5,8,11],pets=[],types=[],state={g:0,m:0,q:0,won:{}},key='wilds50',word,answer,done=false;
 function el(id){return document.getElementById(id)}
 function wild(g){return nature.indexOf(g)<0}
 groups.forEach(function(a,g){if(wild(g))pets=pets.concat(a);else types=types.concat(a)});
 try{var old=JSON.parse(localStorage.getItem(key));if(old&&old.won)state=old}catch(e){}
-Object.keys(state.won).forEach(function(k){if(pets.concat(types).indexOf(k.slice(1))<0)delete state.won[k]});
+Object.keys(state.won).forEach(function(k){if(!/^[01]/.test(k)||pets.concat(types).indexOf(k.slice(1))<0)delete state.won[k]});
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
 function pictureUrl(w){return w+'.png'+(w==='tree'?'?v=d3162bf5':w==='horse'?'?v=2a957619':'')}
 function pic(w){return '<img alt="" src="'+pictureUrl(w)+'">'}
@@ -100,20 +100,54 @@ function show(){
  el('choices').className=!m&&opts.join(' ').split(' ').some(function(x){return x.length>=5})?'long':'';
  el('choices').innerHTML=shuffle(opts).map(function(x){return '<button onclick="choose(this)">'+x+'</button>'}).join('')
 }
+function partDone(g,m){
+ return groups[g].every(function(w){return !!state.won[m+w]})
+}
+function roundDone(g){return partDone(g,0)&&partDone(g,1)}
+function roster(){
+ var teamWords=[];
+ groups.forEach(function(words,g){if(wild(g)&&roundDone(g))teamWords=teamWords.concat(words)});
+ return teamWords
+}
+function finished(){return groups.every(function(words,g){return roundDone(g)})}
 function choose(b){
  if(done)return;
  if(b.textContent!==answer){b.disabled=true;if(!state.m)el('promptText').textContent='Try again. You can do it!';return}
  el('promptText').className='';
+ var hadRound=roundDone(state.g);
  done=true;state.won[state.m+word]=true;progress(state.q+1);
- el('promptText').textContent=(!state.m&&wild(state.g)?'You caught '+(/^[aeiou]/.test(word)?'an ':'a '):'Great job! ')+word+'!';
- state.q++;save();el('choices').innerHTML='<button class="next" onclick="advance()">'+(state.q===5?'Finish round':'Next')+'</button>'
+ if(!hadRound&&roundDone(state.g)&&wild(state.g))state.reward=true;
+ el('promptText').textContent='Great job! '+word+'!';
+ state.q++;
+ if(!hadRound&&finished()){
+  state.q=5;save();el('choices').innerHTML='';finish();return
+ }
+ save();el('choices').innerHTML='<button class="next" onclick="advance()">'+(state.q===5?'Finish round':'Next')+'</button>'
 }
 function advance(){if(state.q===5)finish();else show()}
 function openPanel(html){el('panel').innerHTML=html;el('panel').scrollTop=0;el('overlay').style.display='flex'}
-function start(g,m){state.g=g;state.m=m;state.q=0;save();el('overlay').style.display='none';show()}
+function start(g,m){state.reward=false;state.g=g;state.m=m;state.q=0;save();el('overlay').style.display='none';show()}
 function finish(){
- var g=state.g,m=state.m,next=m?(g+1)%groups.length:g;
- openPanel('<h1>Round complete!</h1><p>'+groups[g].join(' · ')+'</p><button onclick="start('+next+','+(1-m)+')">'+(m?title(next):'Spell these words')+'</button><br><button class="minor" onclick="rounds()">Rounds</button><button class="minor" onclick="team()">My team</button>')
+ var g=state.g,m=state.m,words=groups[g];
+ var teamButton='<button class="minor" onclick="team()">My team</button>';
+ var roundsButton='<button class="minor" onclick="rounds()">Rounds</button>';
+ if(finished()){
+  openPanel('<h1>YOU FINISHED!</h1><p>All 140 challenges complete!</p><p>All 50 animals are on your team.</p><button onclick="team()">My team</button><br>'+roundsButton);
+  return
+ }
+ var next=g,mode=1-m;
+ if(partDone(g,mode)&&!partDone(g,m))mode=m;
+ if(roundDone(g)){
+  do{next=(next+1)%groups.length}while(roundDone(next));
+  mode=partDone(next,0)?1:0
+ }
+ var label=(next===g?'':title(next)+' · ')+(mode?'Spell':'Match');
+ var reward=state.reward&&wild(g)&&roundDone(g);
+ var h='<h1>'+(reward?'5 new teammates!':roundDone(g)?'Round complete!':m?'Spelling complete!':'Matching complete!')+'</h1>';
+ if(reward)h+='<div style="width:100%">'+words.map(function(w){return '<img style="display:inline-block;width:20%" alt="'+w+'" src="'+pictureUrl(w)+'">'}).join('')+'</div>';
+ h+='<p>'+words.join(' · ')+'</p>';
+ if(wild(g)&&!roundDone(g))h+='<p>Finish '+(mode?'spelling':'matching')+' to add all five animals.</p>';
+ openPanel(h+'<button onclick="start('+next+','+mode+')">'+label+'</button><br>'+roundsButton+teamButton)
 }
 function closeTeam(){if(state.q===5)finish();else el('overlay').style.display='none'}
 function rounds(){
@@ -121,8 +155,8 @@ function rounds(){
  groups.forEach(function(a,g){h+='<p class="row">'+title(g);[0,1].forEach(function(m){var count=a.filter(function(w){return state.won[m+w]}).length;h+='<button onclick="start('+g+','+m+')">'+(m?'Spell':'Match')+' '+(count+'/5')+'</button>'});h+='</p>'});openPanel(h)
 }
 function team(){
- var caught=pets.filter(function(w){return state.won['0'+w]});
- openPanel('<button class="minor" onclick="closeTeam()">Back</button><h1>My team · '+caught.length+' / 50</h1><p>'+Object.keys(state.won).length+' of 140 challenges</p>'+(caught.length?caught.map(function(w){return '<div>'+pic(w)+w+'</div>'}).join(''):'<p>Match a word to catch an animal!</p>')+'<br><button onclick="rounds()">Rounds</button>')
+ var caught=roster();
+ openPanel('<button class="minor" onclick="closeTeam()">Back</button><h1>My team · '+caught.length+' / 50</h1><p>'+Object.keys(state.won).length+' of 140 challenges</p>'+(caught.length?caught.map(function(w){return '<div>'+pic(w)+w+'</div>'}).join(''):'<p>Finish Match and Spell in an animal round to add all five animals.</p>')+'<br><button onclick="rounds()">Rounds</button>')
 }
 if(state.q===5)finish();else show()
 </script></html>
