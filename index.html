@@ -68,7 +68,7 @@ try{
  }
 }catch(e){}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
-function pictureUrl(w){return 'paper/'+w+'.png'+(types.indexOf(w)>=0?'?v=clean-nature':'')}
+function pictureUrl(w){return 'paper/'+w+'.png'+(['bat','cat','fox','dog','pig'].indexOf(w)>=0?'?v=clean-animals':types.indexOf(w)>=0?'?v=clean-nature':'')}
 function pic(w){return '<img alt="" src="'+pictureUrl(w)+'">'}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function title(g){return (wild(g)?'Animals ':'Nature ')+(wild(g)?g+1-nature.filter(function(v){return v<g}).length:nature.indexOf(g)+1)}
