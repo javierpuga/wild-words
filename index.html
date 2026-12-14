@@ -19,6 +19,7 @@ article .prizes{width:100%;display:flex;justify-content:center;flex-wrap:wrap;ma
 .row img{width:15%;min-width:0;flex:1 1 15%;height:auto}
 .row button{min-width:0;flex:0 0 17%;margin:4px 3px 8px 6px;padding:11px 0;font-size:20px}
 @media(max-width:620px){.row button{font-size:16px;flex-basis:20%}}
+.row.unfinished img{-webkit-filter:grayscale(1);filter:grayscale(1);opacity:.68}
 </style>
 <main>
 <svg id="land" viewBox="0 0 1200 800" preserveAspectRatio="none" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -175,7 +176,8 @@ function rounds(){
   var previews=a.map(function(w){
    return '<img width="548" height="400" loading="lazy" alt="'+w+'" src="'+pictureUrl(w)+'">'
   }).join('');
-  h+='<p class="row">'+previews+'<button onclick="start('+g+')" aria-label="Play '+title(g)+'">Play</button></p>'
+  var completed=roundDone(g);
+  h+='<p class="row'+(completed?'':' unfinished')+'">'+previews+'<button onclick="start('+g+')" aria-label="Play '+title(g)+'" aria-description="'+(completed?'Completed':'Incomplete')+'">Play</button></p>'
  });openPanel(h)
 }
 function team(){
