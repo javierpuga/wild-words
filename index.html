@@ -168,12 +168,12 @@ function finish(){
  var g=state.g,next=(g+1)%groups.length,all=finished();
  var h="<h1>Great Job!</h1><p>You've added these "+(wild(g)?"animals":"nature words")+" to your team:</p>";
  h+='<div class="prizes">'+groups[g].map(function(w){return '<figure>'+pic(w)+'<figcaption>'+w+'</figcaption></figure>'}).join('')+'</div>';
- if(all)h+='<h1>YOU FINISHED!</h1><p>All 210 challenges complete!</p>';
+ if(all)h+='<h1>YOU FINISHED!</h1><p>All 210 challenges complete!</p><button onclick="start(0)">Done</button>';
  else{
   while(roundDone(next))next=(next+1)%groups.length;
-  h+='<button onclick="start('+next+')">Next round</button><br>'
+  h+='<button onclick="start('+next+')">Next round</button>'
  }
- openPanel(h+'<button class="minor" onclick="rounds()">Rounds</button><button class="minor" onclick="team()">My team</button>')
+ openPanel(h)
 }
 function closeTeam(){if(resetOpen){cancelReset();return}if(state.q===5&&state.m===2)finish();else el('overlay').style.display='none'}
 var resetOpen=false;
