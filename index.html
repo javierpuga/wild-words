@@ -36,7 +36,7 @@ article .reset-dialog{background:none;border:0;box-shadow:none;padding:0;margin:
 </style>
 <main>
 <img id="land" src="paper-meadow.jpg" alt="" aria-hidden="true">
-<header><strong><svg viewBox="0 0 60 60" fill="#ffda45" stroke="#203e58" stroke-width="3"><circle cx="10" cy="24" r="7"/><circle cx="25" cy="12" r="8"/><circle cx="43" cy="15" r="8"/><circle cx="52" cy="31" r="6"/><path d="M13 39Q29 10 45 40Q52 59 30 53Q2 59 13 39Z"/></svg>Wild Words</strong><nav><button onclick="rounds()">Rounds</button> <button onclick="team()">My team</button><button id="resetProgress" class="reset-progress" onclick="confirmReset()" aria-label="Reset all progress" title="Reset all progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button></nav></header>
+<header><strong><svg viewBox="0 0 60 60" fill="#ffda45" stroke="#203e58" stroke-width="3"><circle cx="10" cy="24" r="7"/><circle cx="25" cy="12" r="8"/><circle cx="43" cy="15" r="8"/><circle cx="52" cy="31" r="6"/><path d="M13 39Q29 10 45 40Q52 59 30 53Q2 59 13 39Z"/></svg>Wild Words</strong><nav><button onclick="rounds()">Rounds</button> <button onclick="team()">My Team</button><button id="resetProgress" class="reset-progress" onclick="confirmReset()" aria-label="Reset all progress" title="Reset all progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button></nav></header>
 <div class="track" id="track"></div><div id="scene"></div>
 <section><h1 id="promptText" aria-live="polite"></h1><div id="choices"></div></section></main>
 <aside id="overlay" style="display:none" onclick="if(event.target===this)closeTeam()"><article id="panel"></article></aside>
@@ -211,8 +211,7 @@ function rounds(){
  });openPanel(h)
 }
 function team(){
- var h='<button class="minor" onclick="closeTeam()">Back</button><h1>My team</h1><p>'+Object.keys(state.won).length+' of 210 challenges</p>';
- if(!Object.keys(state.won).length||!groups.some(function(a,g){return roundDone(g)}))h+='<p>Finish all three stages to add five pictures!</p>';
+ var h='<button class="minor" onclick="closeTeam()">Back</button><h1>My Team</h1>';
  [true,false].forEach(function(animals){
   var earned=[];
   groups.forEach(function(a,g){if(wild(g)===animals&&roundDone(g))earned=earned.concat(a)});
