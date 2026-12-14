@@ -117,7 +117,7 @@ function choose(b){
  var hadRound=roundDone(state.g);
  done=true;state.won[state.m+word]=true;progress(state.q+1);
  if(!hadRound&&roundDone(state.g)&&wild(state.g))state.reward=true;
- el('promptText').textContent='Great job! '+word+'!';
+ el('promptText').textContent=word.charAt(0).toUpperCase()+word.slice(1)+'!';
  state.q++;
  if(!hadRound&&finished()){
   state.q=5;save();el('choices').innerHTML='';finish();return
