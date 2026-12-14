@@ -57,7 +57,7 @@ try{
  }
 }catch(e){}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
-function pictureUrl(w){return w+'.png'+(w==='tree'?'?v=d3162bf5':w==='horse'?'?v=2a957619':'')}
+function pictureUrl(w){return 'paper/'+w+'.png'}
 function pic(w){return '<img alt="" src="'+pictureUrl(w)+'">'}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function title(g){return (wild(g)?'Animals ':'Nature ')+(wild(g)?g+1-nature.filter(function(v){return v<g}).length:nature.indexOf(g)+1)}
