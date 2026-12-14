@@ -33,10 +33,13 @@ article .reset-dialog{background:none;border:0;box-shadow:none;padding:0;margin:
 .track-dot.completed{background:#e7ad52;border-color:#ac6c31;box-shadow:0 2px 0 #ad6e405c}
 .track-dot.current{outline:1px solid #315f51;outline-offset:1px}
 @media(max-width:620px){.track{gap:8px;padding:8px 9px;font-size:13px;margin-top:2vh}}
+header{column-gap:8px}
+.wordmark{display:block;width:min(165px,33vw);height:auto;flex:none}
+header nav{flex:none}
 </style>
 <main>
 <img id="land" src="paper-meadow.jpg" alt="" aria-hidden="true">
-<header><strong><svg viewBox="0 0 60 60" fill="#ffda45" stroke="#203e58" stroke-width="3"><circle cx="10" cy="24" r="7"/><circle cx="25" cy="12" r="8"/><circle cx="43" cy="15" r="8"/><circle cx="52" cy="31" r="6"/><path d="M13 39Q29 10 45 40Q52 59 30 53Q2 59 13 39Z"/></svg>Wild Words</strong><nav><button onclick="rounds()">Rounds</button> <button onclick="team()">My Team</button><button id="resetProgress" class="reset-progress" onclick="confirmReset()" aria-label="Reset all progress" title="Reset all progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button></nav></header>
+<header><img class="wordmark" src="letter-tiles-logo.png" alt="Wild Words" width="440" height="217"><nav><button onclick="rounds()">Rounds</button> <button onclick="team()">My Team</button><button id="resetProgress" class="reset-progress" onclick="confirmReset()" aria-label="Reset all progress" title="Reset all progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button></nav></header>
 <div class="track" id="track"></div><div id="scene"></div>
 <section><h1 id="promptText" aria-live="polite"></h1><div id="choices"></div></section></main>
 <aside id="overlay" style="display:none" onclick="if(event.target===this)closeTeam()"><article id="panel"></article></aside>
