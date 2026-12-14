@@ -40,7 +40,7 @@ header nav{grid-column:3;justify-self:end}
 </style>
 <main>
 <img id="land" src="paper-meadow.jpg" alt="" aria-hidden="true">
-<header><img class="wordmark" src="letter-tiles-logo.png" alt="Wild Words" width="440" height="217"><nav><button onclick="rounds()">Rounds</button> <button onclick="team()">My Team</button><button id="resetProgress" class="reset-progress" onclick="confirmReset()" aria-label="Reset all progress" title="Reset all progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button></nav></header>
+<header><img class="wordmark" src="letter-tiles-logo.png" alt="Wild Words" width="440" height="217"><nav><button onclick="rounds()">Levels</button> <button onclick="team()">My Team</button><button id="resetProgress" class="reset-progress" onclick="confirmReset()" aria-label="Reset all progress" title="Reset all progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button></nav></header>
 <div class="track" id="track"></div><div id="scene"></div>
 <section><h1 id="promptText" aria-live="polite"></h1><div id="choices"></div></section></main>
 <aside id="overlay" style="display:none" onclick="if(event.target===this)closeTeam()"><article id="panel"></article></aside>
@@ -171,7 +171,7 @@ function finish(){
  if(all)h+='<h1>YOU FINISHED!</h1><p>All 210 challenges complete!</p><button onclick="start(0)">Done</button>';
  else{
   while(roundDone(next))next=(next+1)%groups.length;
-  h+='<button onclick="start('+next+')">Next round</button>'
+  h+='<button onclick="start('+next+')">Next level</button>'
  }
  openPanel(h)
 }
@@ -205,7 +205,7 @@ document.addEventListener('keydown',function(event){
  if(resetOpen&&event.key==='Escape')cancelReset()
 });
 function rounds(){
- var h='<button class="minor" onclick="closeTeam()">Back</button><h1>Pick a round</h1>';
+ var h='<button class="minor" onclick="closeTeam()">Back</button><h1>Pick a level</h1>';
  groups.forEach(function(a,g){
   var previews=a.map(function(w){
    return '<img width="548" height="400" loading="lazy" alt="'+w+'" src="'+pictureUrl(w)+'">'
