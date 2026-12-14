@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wild Words</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font: bold 20px "Arial Rounded MT Bold", "Trebuchet MS",sans-serif;color:#193956;background:#96de64;text-align:center}button{cursor:pointer;color:inherit;font:inherit;background:#fffdf4;border:3px solid #203e58;border-radius:21px;box-shadow:0 5px #203e58;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:11px 20px}button:active{transform:translateY(4px);box-shadow:none}main{position:relative;overflow:hidden;height:100vh;height:100dvh;min-height:560px;display:flex;align-items:center;flex-direction:column;background:linear-gradient(#66cbff,#cff6ff 48%,#aff093 60%,#75cf58)}
-#land{position:absolute;width:100%;height:100%;left:0;top:0}header,.track,#scene,section{position:relative}header{width:94%;max-width:1160px;display:flex;justify-content:space-between;align-items:center;padding:2.5vh 0 0}strong{display:flex;align-items:center;color:#fff;font-size:34px;letter-spacing:-1px;text-shadow:0 3px #235076;-webkit-text-stroke:1px #22456b;font-weight:1000}strong svg{width:51px;margin-right:8px;transform:rotate(-14deg)}header button{font-size:17px;padding:9px 15px;border-radius:30px;box-shadow:0 3px #203e58}header span{font-size:23px;vertical-align:middle}
+#land{position:absolute;width:100%;height:100%;left:0;top:0;object-fit:cover;object-position:center;pointer-events:none}header,.track,#scene,section{position:relative}header{width:94%;max-width:1160px;display:flex;justify-content:space-between;align-items:center;padding:2.5vh 0 0}strong{display:flex;align-items:center;color:#fff;font-size:34px;letter-spacing:-1px;text-shadow:0 3px #235076;-webkit-text-stroke:1px #22456b;font-weight:1000}strong svg{width:51px;margin-right:8px;transform:rotate(-14deg)}header button{font-size:17px;padding:9px 15px;border-radius:30px;box-shadow:0 3px #203e58}header span{font-size:23px;vertical-align:middle}
 .track{display:flex;align-items:center;background:#214668;color:white;border-radius:40px;padding:9px 17px;margin-top:1.6vh;font-size:17px;box-shadow:0 3px #fff6}i{display:inline-block;margin-left:9px;width:19px;height:19px;border-radius:50%;background:#122f4b;border:2px solid #6896ae}i.on{background:#ffcf36;border-color:#fff59b}i.now{border:3px solid white}
 #scene{flex:1;width:100%;min-height:0}#scene img{position:absolute;height:90%;width:96%;object-fit:contain;object-position:50% 50%;left:2%;top:4%;animation:float 3s ease-in-out infinite}#scene:before{content:"";position:absolute;bottom:8%;left:50%;width:26vh;height:8%;border-radius:50%;background:#48893755;transform:translateX(-50%)}#scene b{font-size:22vh;position:absolute;top:46%;left:50%;transform:translate(-50%,-50%)}@keyframes float{50%{transform:translateY(-3%)}}
 section,article{background:#fffbeb;border:4px solid #203e58;border-radius:32px;box-shadow:0 7px #203e58,inset 0 -7px #f2e5bd;width:92%;max-width:720px;padding:2.8vh 3% 3.9vh;margin-bottom:5vh}
@@ -28,24 +28,7 @@ header .reset-progress{display:inline-flex;align-items:center;justify-content:ce
 article .reset-dialog{background:none;border:0;box-shadow:none;padding:0;margin:0;width:auto}
 </style>
 <main>
-<svg id="land" viewBox="0 0 1200 800" preserveAspectRatio="none" xmlns:xlink="http://www.w3.org/1999/xlink">
-<defs>
-<path id="cloud" fill="#fff" d="M0 50Q-8 15 36 20C47 -25 118 -27 129 19Q174 3 185 50Z"/>
-<g id="tree"><path fill="#976445" d="M-20 0L-7 -150H10L21 0Z"/><path fill="#248f72" d="M0 -271Q-36 -265 -66 -175Q-80 -151 -53 -148Q-137 -54 0 -57Q137 -54 53 -148Q80 -151 66 -175Q36 -265 0 -271"/><path fill="#45ba76" d="M0 -271Q-36 -265 -66 -175Q-73 -160 -59 -161Q-19 -160 0 -190Q25 -157 68 -163Q36 -265 0 -271"/><path fill="#93db69" d="M0 -271Q-22 -267 -40 -229Q-6 -222 14 -264Z"/></g>
-<g id="flowers"><path d="M0 0q-15 -40 -24 -31L-8 1M1 0Q7 -36 28 -32L10 2" fill="#59b848"/><path d="M0 -19C-35 -16 -24 -41 -10 -33C-12 -55 10 -55 9 -34C31 -40 26 -15 8 -20Q0 -1 -9 -19" fill="#fffbe4"/><circle cy="-28" r="7" fill="#ffbd26"/></g>
-<path id="glint" fill="#fffbd1" d="M0 -25Q2 -2 17 0Q2 2 0 25Q-2 2 -17 0Q-2 -2 0 -25"/>
-</defs>
-<use xlink:href="#cloud" x="120" y="165"/><use xlink:href="#cloud" transform="translate(860 120) scale(1.45)"/><use xlink:href="#cloud" transform="translate(360 105) scale(.55)"/>
-<path fill="#7cced0" d="M0 400Q150 230 290 334Q405 216 542 379Q680 297 800 345Q912 201 1050 310L1200 234V505H0"/>
-<path fill="#4eb998" d="M0 293Q160 258 401 408Q640 336 820 413Q1055 282 1200 300V525H0"/>
-<use xlink:href="#tree" transform="translate(233 454) scale(.67)"/><use xlink:href="#tree" transform="translate(89 453) scale(1.26)"/><use xlink:href="#tree" transform="translate(962 452) scale(.73)"/><use xlink:href="#tree" transform="translate(1133 454) scale(1.13)"/>
-<path fill="#90df59" d="M0 405Q210 417 404 451Q896 456 1200 386V800H0"/>
-<ellipse cx="600" cy="490" rx="450" ry="82" fill="#c4ef70"/>
-<path fill="#62c75c" d="M0 523Q224 532 350 690Q930 645 1200 492V800H0"/>
-<path fill="#369f68" d="M0 588Q82 548 97 637Q190 609 198 719Q280 690 331 800H0M1200 555Q1100 518 1092 655Q979 612 982 718Q901 702 869 800H1200"/>
-<g id="blooms"><use xlink:href="#flowers" x="137" y="519"/><use xlink:href="#flowers" transform="translate(179 537) scale(.64)"/><use xlink:href="#flowers" x="65" y="698"/><use xlink:href="#flowers" transform="translate(290 487) scale(.52)"/></g><use xlink:href="#blooms" transform="translate(1200 17) scale(-1 1)"/>
-<use xlink:href="#glint" x="345" y="255"/><use xlink:href="#glint" x="844" y="375"/><use xlink:href="#glint" transform="translate(784 202) scale(.64)"/>
-</svg>
+<img id="land" src="paper-meadow.jpg" alt="" aria-hidden="true">
 <header><strong><svg viewBox="0 0 60 60" fill="#ffda45" stroke="#203e58" stroke-width="3"><circle cx="10" cy="24" r="7"/><circle cx="25" cy="12" r="8"/><circle cx="43" cy="15" r="8"/><circle cx="52" cy="31" r="6"/><path d="M13 39Q29 10 45 40Q52 59 30 53Q2 59 13 39Z"/></svg>Wild Words</strong><nav><button onclick="rounds()">Rounds</button> <button onclick="team()">My team</button><button id="resetProgress" class="reset-progress" onclick="confirmReset()" aria-label="Reset all progress" title="Reset all progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button></nav></header>
 <div class="track" id="track"></div><div id="scene"></div>
 <section><h1 id="promptText" aria-live="polite"></h1><div id="choices"></div></section></main>
