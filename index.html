@@ -13,6 +13,8 @@ aside{position:fixed;inset:0;top:0;left:0;width:100%;height:100%;background:#143
 #promptText.spelling{font-size:64px;font-size:clamp(48px,9vh,80px);line-height:1.15;text-align:center;white-space:nowrap;letter-spacing:.045em}
 #promptText .blank{display:inline-block;width:.83em;height:.76em;margin:0 .07em;vertical-align:baseline;border-radius:.13em;background:#ffebaa;border-bottom:.085em solid #1e5475}
 @media(max-width:620px){#promptText.spelling{font-size:15vw}}
+article .prizes{width:100%;display:flex;justify-content:center;flex-wrap:wrap;margin:0 0 18px}.prizes figure{width:20%;margin:0;font-size:18px}.prizes img{width:100%}.row span{margin-left:auto;font-size:16px;margin-right:12px}.row button{min-width:110px}.track{font-size:16px}#promptText .blank+.blank{margin-left:.02em}
+@media(max-width:620px){.prizes figure{width:32%;font-size:15px}.row span{font-size:13px;margin-right:5px}.row button{min-width:80px}.track{font-size:13px;padding:10px}#promptText.spelling{font-size:13vw}}
 </style>
 <main>
 <svg id="land" viewBox="0 0 1200 800" preserveAspectRatio="none" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -39,19 +41,34 @@ aside{position:fixed;inset:0;top:0;left:0;width:100%;height:100%;background:#143
 <aside id="overlay" style="display:none" onclick="if(event.target===this)closeTeam()"><article id="panel"></article></aside>
 <script>
 var groups=['bat cat fox dog pig','fly hen rat cow ram','sun ice fog sky mud','bee ant owl yak eel','duck frog crab fish seal','fire rain rock moon star','bear lion goat deer wolf','moth bird mole worm clam','grass water snow wind sand','panda tiger shark koala horse','sheep mouse hippo otter skunk','cloud wave leaf tree flower','whale zebra snail snake eagle','monkey rabbit turtle parrot spider'].map(function(x){return x.split(' ')});
-var nature=[2,5,8,11],pets=[],types=[],state={g:0,m:0,q:0,won:{}},key='wilds50',word,answer,done=false;
+var nature=[2,5,8,11],pets=[],types=[],state={g:0,m:0,q:0,won:{}},key='wilds3stage',word,answer,done=false;
 function el(id){return document.getElementById(id)}
 function wild(g){return nature.indexOf(g)<0}
 groups.forEach(function(a,g){if(wild(g))pets=pets.concat(a);else types=types.concat(a)});
-try{var old=JSON.parse(localStorage.getItem(key));if(old&&old.won)state=old}catch(e){}
-Object.keys(state.won).forEach(function(k){if(!/^[01]/.test(k)||pets.concat(types).indexOf(k.slice(1))<0)delete state.won[k]});
+var stages=['Match','Endings','Middle'],orders=[[0,1,2,3,4],[3,2,4,0,1],[2,4,1,3,0]];
+function resume(g){
+ for(var m=0;m<3;m++)for(var q=0;q<5;q++)
+  if(!state.won[m+groups[g][orders[m][q]]])return [m,q];
+ return [0,0]
+}
+try{
+ var old=JSON.parse(localStorage.getItem(key)||'null');
+ if(old&&old.won)state=old;
+ else{
+  var legacy=JSON.parse(localStorage.getItem('wilds50'));
+  if(legacy&&legacy.won){
+   pets.concat(types).forEach(function(w){if(legacy.won['0'+w])state.won['0'+w]=true});
+   state.g=legacy.g;var place=resume(state.g);state.m=place[0];state.q=place[1]
+  }
+ }
+}catch(e){}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
 function pictureUrl(w){return w+'.png'+(w==='tree'?'?v=d3162bf5':w==='horse'?'?v=2a957619':'')}
 function pic(w){return '<img alt="" src="'+pictureUrl(w)+'">'}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function title(g){return (wild(g)?'Animals ':'Nature ')+(wild(g)?g+1-nature.filter(function(v){return v<g}).length:nature.indexOf(g)+1)}
 function progress(k){
- var h=title(state.g)+' · '+(state.m?'Spell':'Match');
+ var h=title(state.g)+' · '+(state.m+1)+'/3 '+stages[state.m];
  for(var j=0;j<5;j++)h+='<i class="'+(j<k?'on':j===k?'now':'')+'"></i>';el('track').innerHTML=h
 }
 var roundImages={},imageGroup=-1;
@@ -84,79 +101,87 @@ function showPicture(){
  };
  if(img.complete && img.naturalWidth)warmRound()
 }
+function endings(words){
+ var choices=[];
+ words.forEach(function(w){
+  var ending=w.slice(-2);
+  if(ending!==answer&&choices.indexOf(ending)<0)choices.push(ending)
+ });
+ return choices
+}
 function show(){
- done=false;var a=groups[state.g],m=state.m;
- word=a[m?[3,2,4,0,1][state.q]:state.q];
- var pos=word.length===3?1:Math.floor(Math.random()*word.length);
- answer=m?word[pos]:word;progress(state.q);
- showPicture();
- var prompt=el('promptText');
+ done=false;
+ var a=groups[state.g],m=state.m;
+ word=a[orders[m][state.q]];
+ var pos=m===1?word.length-2:1+Math.floor(Math.random()*(word.length-2));
+ answer=m===1?word.slice(-2):m===2?word[pos]:word;
+ progress(state.q);showPicture();
+ var prompt=el('promptText'),blank='<span class="blank" role="img" aria-label="missing letter"></span>';
  prompt.className=m?'spelling':'';
- if(m)prompt.innerHTML=word.slice(0,pos)+'<span class="blank" role="img" aria-label="missing letter"></span>'+word.slice(pos+1);
+ if(m===1)prompt.innerHTML=word.slice(0,pos)+blank+blank;
+ else if(m===2)prompt.innerHTML=word.slice(0,pos)+blank+word.slice(pos+1);
  else prompt.textContent='Tap the matching word.';
- var pool=m?('aeiou'.indexOf(answer)>=0?'aeiou':'bcdfghjklmnprstvwxyz').split(''):a;
+ var pool=a;
+ if(m===1){
+  pool=endings(a);
+  if(pool.length<2)pool=endings(wild(state.g)?pets:types)
+ }
+ if(m===2)pool=('aeiou'.indexOf(answer)>=0?'aeiou':'bcdfghjklmnprstvwxyz').split('');
  var opts=shuffle(pool.filter(function(x){return x!==answer})).slice(0,2);
  opts.push(answer);
- el('choices').className=!m&&opts.join(' ').split(' ').some(function(x){return x.length>=5})?'long':'';
+ el('choices').className=!m&&opts.some(function(x){return x.length>=5})?'long':'';
  el('choices').innerHTML=shuffle(opts).map(function(x){return '<button onclick="choose(this)">'+x+'</button>'}).join('')
 }
-function partDone(g,m){
- return groups[g].every(function(w){return !!state.won[m+w]})
-}
-function roundDone(g){return partDone(g,0)&&partDone(g,1)}
-function roster(){
- var teamWords=[];
- groups.forEach(function(words,g){if(wild(g)&&roundDone(g))teamWords=teamWords.concat(words)});
- return teamWords
-}
-function finished(){return groups.every(function(words,g){return roundDone(g)})}
+function roundDone(g){return groups[g].every(function(w){return state.won['0'+w]&&state.won['1'+w]&&state.won['2'+w]})}
+function finished(){return groups.every(function(a,g){return roundDone(g)})}
 function choose(b){
  if(done)return;
  if(b.textContent!==answer){b.disabled=true;if(!state.m)el('promptText').textContent='Try again. You can do it!';return}
+ done=true;state.won[state.m+word]=true;state.q++;progress(state.q);save();
  el('promptText').className='';
- var hadRound=roundDone(state.g);
- done=true;state.won[state.m+word]=true;progress(state.q+1);
- if(!hadRound&&roundDone(state.g)&&wild(state.g))state.reward=true;
  el('promptText').textContent=word.charAt(0).toUpperCase()+word.slice(1)+'!';
- state.q++;
- if(!hadRound&&finished()){
-  state.q=5;save();el('choices').innerHTML='';finish();return
- }
- save();el('choices').innerHTML='<button class="next" onclick="advance()">'+(state.q===5?'Finish round':'Next')+'</button>'
+ if(state.q===5&&state.m===2){el('choices').innerHTML='';finish();return}
+ var label=state.q===5?'Next: '+stages[state.m+1]:'Next';
+ el('choices').innerHTML='<button class="next" onclick="advance()">'+label+'</button>'
 }
-function advance(){if(state.q===5)finish();else show()}
+function advance(){
+ if(state.q===5){state.m++;state.q=0;save()}
+ show()
+}
 function openPanel(html){el('panel').innerHTML=html;el('panel').scrollTop=0;el('overlay').style.display='flex'}
-function start(g,m){state.reward=false;state.g=g;state.m=m;state.q=0;save();el('overlay').style.display='none';show()}
-function finish(){
- var g=state.g,m=state.m,words=groups[g];
- var teamButton='<button class="minor" onclick="team()">My team</button>';
- var roundsButton='<button class="minor" onclick="rounds()">Rounds</button>';
- if(finished()){
-  openPanel('<h1>YOU FINISHED!</h1><p>All 140 challenges complete!</p><p>All 50 animals are on your team.</p><button onclick="team()">My team</button><br>'+roundsButton);
-  return
- }
- var next=g,mode=1-m;
- if(partDone(g,mode)&&!partDone(g,m))mode=m;
- if(roundDone(g)){
-  do{next=(next+1)%groups.length}while(roundDone(next));
-  mode=partDone(next,0)?1:0
- }
- var label=(next===g?'':title(next)+' · ')+(mode?'Spell':'Match');
- var reward=state.reward&&wild(g)&&roundDone(g);
- var h='<h1>'+(reward?'5 new teammates!':roundDone(g)?'Round complete!':m?'Spelling complete!':'Matching complete!')+'</h1>';
- if(reward)h+='<div style="width:100%">'+words.map(function(w){return '<img style="display:inline-block;width:20%" alt="'+w+'" src="'+pictureUrl(w)+'">'}).join('')+'</div>';
- h+='<p>'+words.join(' · ')+'</p>';
- if(wild(g)&&!roundDone(g))h+='<p>Finish '+(mode?'spelling':'matching')+' to add all five animals.</p>';
- openPanel(h+'<button onclick="start('+next+','+mode+')">'+label+'</button><br>'+roundsButton+teamButton)
+function start(g){
+ var place=resume(g);
+ state.g=g;state.m=place[0];state.q=place[1];save();
+ el('overlay').style.display='none';show()
 }
-function closeTeam(){if(state.q===5)finish();else el('overlay').style.display='none'}
+function finish(){
+ var g=state.g,next=(g+1)%groups.length,all=finished();
+ var h="<h1>Great Job!</h1><p>You've added these "+(wild(g)?"animals":"nature words")+" to your team:</p>";
+ h+='<div class="prizes">'+groups[g].map(function(w){return '<figure>'+pic(w)+'<figcaption>'+w+'</figcaption></figure>'}).join('')+'</div>';
+ if(all)h+='<h1>YOU FINISHED!</h1><p>All 210 challenges complete!</p>';
+ else{
+  while(roundDone(next))next=(next+1)%groups.length;
+  h+='<button onclick="start('+next+')">Next round</button><br>'
+ }
+ openPanel(h+'<button class="minor" onclick="rounds()">Rounds</button><button class="minor" onclick="team()">My team</button>')
+}
+function closeTeam(){if(state.q===5&&state.m===2)finish();else el('overlay').style.display='none'}
 function rounds(){
  var h='<button class="minor" onclick="closeTeam()">Back</button><h1>Pick a round</h1>';
- groups.forEach(function(a,g){h+='<p class="row">'+title(g);[0,1].forEach(function(m){var count=a.filter(function(w){return state.won[m+w]}).length;h+='<button onclick="start('+g+','+m+')">'+(m?'Spell':'Match')+' '+(count+'/5')+'</button>'});h+='</p>'});openPanel(h)
+ groups.forEach(function(a,g){
+  var pos=resume(g),completed=roundDone(g);
+  h+='<p class="row">'+title(g)+'<span>'+(completed?'15/15':(pos[0]*5+pos[1])+'/15')+'</span><button onclick="start('+g+')">'+(completed?'Replay':stages[pos[0]])+'</button></p>'
+ });openPanel(h)
 }
 function team(){
- var caught=roster();
- openPanel('<button class="minor" onclick="closeTeam()">Back</button><h1>My team · '+caught.length+' / 50</h1><p>'+Object.keys(state.won).length+' of 140 challenges</p>'+(caught.length?caught.map(function(w){return '<div>'+pic(w)+w+'</div>'}).join(''):'<p>Finish Match and Spell in an animal round to add all five animals.</p>')+'<br><button onclick="rounds()">Rounds</button>')
+ var h='<button class="minor" onclick="closeTeam()">Back</button><h1>My team</h1><p>'+Object.keys(state.won).length+' of 210 challenges</p>';
+ if(!Object.keys(state.won).length||!groups.some(function(a,g){return roundDone(g)}))h+='<p>Finish all three stages to add five pictures!</p>';
+ [true,false].forEach(function(animals){
+  var earned=[];
+  groups.forEach(function(a,g){if(wild(g)===animals&&roundDone(g))earned=earned.concat(a)});
+  h+='<p>'+(animals?'Animals':'Nature')+' · '+earned.length+' / '+(animals?50:20)+'</p>'+earned.map(function(w){return '<div>'+pic(w)+w+'</div>'}).join('')
+ });
+ openPanel(h+'<br><button onclick="rounds()">Rounds</button>')
 }
-if(state.q===5)finish();else show()
+if(state.q===5&&state.m===2)finish();else advance()
 </script></html>
