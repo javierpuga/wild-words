@@ -8,13 +8,17 @@ section,article{background:#fffbeb;border:4px solid #203e58;border-radius:32px;b
 h1{font-size:28px;font-size:clamp(22px,3.8vh,36px);margin:0 0 2.5vh}#choices{display:flex;justify-content:center}#choices button{flex:1;margin:0 1.4%;font-size:44px;font-size:clamp(30px,6.2vh,58px);padding:1.6vh 0;background:white;box-shadow:0 5px #203e58,inset 0 -6px #dbeefa}#choices button:disabled{opacity:.42;background:#ffd8b6}#choices button.next,article button{background:#ffda49;box-shadow:0 5px #203e58,inset 0 -6px #f3ac2e;font-size:26px;max-width:320px}
 aside{position:fixed;inset:0;top:0;left:0;width:100%;height:100%;background:#143555aa;display:flex;justify-content:center;align-items:center}article{max-height:92%;overflow:auto;margin:0}article div{display:inline-block;width:32%;vertical-align:top;margin-bottom:20px}article img{width:100%;display:block}.lock{filter:brightness(0);opacity:.16}p{margin:0 0 18px}small{display:block;margin-top:14px}
 @media(max-width:620px){strong{font-size:23px}strong svg{width:34px;margin-right:3px}header button{font-size:14px;padding:7px}#choices button{font-size:7vw;border-radius:15px}h1{font-size:21px}section{width:95%}.track{margin-top:4vh}#scene img{height:77%;top:13%}#scene:before{bottom:13%}}@media(prefers-reduced-motion:reduce){#scene img{animation:none}}
-#choices.long button:not(.next){font-size:34px}article button.minor,.row button{font-size:17px;padding:10px;margin:6px 4px 15px;background:white;box-shadow:0 3px #203e58}.row{display:flex;align-items:center;text-align:left;margin:0;border-top:1px solid #ddd9c9}.row button{margin:7px 2px 10px;background:#ffdd65}.row button:first-child{margin-left:auto}article div{width:24%;font-size:17px}article{-webkit-overflow-scrolling:touch}#scene b{white-space:nowrap}#scene b svg{display:block}
+#choices.long button:not(.next){font-size:34px}article button.minor,.row button{font-size:17px;padding:10px;margin:6px 4px 15px;background:white;box-shadow:0 3px #203e58}.row{display:flex;align-items:center;text-align:left;margin:0;border-top:1px solid #ddd9c9}.row button{margin:7px 2px 10px;background:#ffdd65}article div{width:24%;font-size:17px}article{-webkit-overflow-scrolling:touch}#scene b{white-space:nowrap}#scene b svg{display:block}
 @media(max-width:620px){#choices.long button:not(.next){font-size:5.2vw}header span{display:none}strong{font-size:18px}strong svg{width:27px}article div{width:32%}.row,.row button{font-size:14px}.row button{padding:9px 5px}.track{font-size:15px}i{width:15px;height:15px;margin-left:5px}}
 #promptText.spelling{font-size:64px;font-size:clamp(48px,9vh,80px);line-height:1.15;text-align:center;white-space:nowrap;letter-spacing:.045em}
 #promptText .blank{display:inline-block;width:.83em;height:.76em;margin:0 .07em;vertical-align:baseline;border-radius:.13em;background:#ffebaa;border-bottom:.085em solid #1e5475}
 @media(max-width:620px){#promptText.spelling{font-size:15vw}}
-article .prizes{width:100%;display:flex;justify-content:center;flex-wrap:wrap;margin:0 0 18px}.prizes figure{width:20%;margin:0;font-size:18px}.prizes img{width:100%}.row span{margin-left:auto;font-size:16px;margin-right:12px}.row button{min-width:110px}.track{font-size:16px}#promptText .blank+.blank{margin-left:.02em}
-@media(max-width:620px){.prizes figure{width:32%;font-size:15px}.row span{font-size:13px;margin-right:5px}.row button{min-width:80px}.track{font-size:13px;padding:10px}#promptText.spelling{font-size:13vw}}
+article .prizes{width:100%;display:flex;justify-content:center;flex-wrap:wrap;margin:0 0 18px}.prizes figure{width:20%;margin:0;font-size:18px}.prizes img{width:100%}.row button{min-width:110px}.track{font-size:16px}#promptText .blank+.blank{margin-left:.02em}
+@media(max-width:620px){.prizes figure{width:32%;font-size:15px}.row button{min-width:80px}.track{font-size:13px;padding:10px}#promptText.spelling{font-size:13vw}}
+.row{padding:7px 0;justify-content:space-between}
+.row img{width:15%;min-width:0;flex:1 1 15%;height:auto}
+.row button{min-width:0;flex:0 0 17%;margin:4px 3px 8px 6px;padding:11px 0;font-size:20px}
+@media(max-width:620px){.row button{font-size:16px;flex-basis:20%}}
 </style>
 <main>
 <svg id="land" viewBox="0 0 1200 800" preserveAspectRatio="none" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -139,9 +143,9 @@ function choose(b){
  if(b.textContent!==answer){b.disabled=true;if(!state.m)el('promptText').textContent='Try again. You can do it!';return}
  done=true;state.won[state.m+word]=true;state.q++;progress(state.q);save();
  el('promptText').className='';
- el('promptText').textContent=word.charAt(0).toUpperCase()+word.slice(1)+'!';
+ el('promptText').textContent=word[0].toUpperCase()+word.slice(1)+'!';
  if(state.q===5&&state.m===2){el('choices').innerHTML='';finish();return}
- var label=state.q===5?'Next: '+stages[state.m+1]:'Next';
+ var label='Next';
  el('choices').innerHTML='<button class="next" onclick="advance()">'+label+'</button>'
 }
 function advance(){
@@ -150,8 +154,7 @@ function advance(){
 }
 function openPanel(html){el('panel').innerHTML=html;el('panel').scrollTop=0;el('overlay').style.display='flex'}
 function start(g){
- var place=resume(g);
- state.g=g;state.m=place[0];state.q=place[1];save();
+ state.g=g;state.m=0;state.q=0;save();
  el('overlay').style.display='none';show()
 }
 function finish(){
@@ -169,8 +172,10 @@ function closeTeam(){if(state.q===5&&state.m===2)finish();else el('overlay').sty
 function rounds(){
  var h='<button class="minor" onclick="closeTeam()">Back</button><h1>Pick a round</h1>';
  groups.forEach(function(a,g){
-  var pos=resume(g),completed=roundDone(g);
-  h+='<p class="row">'+title(g)+'<span>'+(completed?'15/15':(pos[0]*5+pos[1])+'/15')+'</span><button onclick="start('+g+')">'+(completed?'Replay':stages[pos[0]])+'</button></p>'
+  var previews=a.map(function(w){
+   return '<img width="548" height="400" loading="lazy" alt="'+w+'" src="'+pictureUrl(w)+'">'
+  }).join('');
+  h+='<p class="row">'+previews+'<button onclick="start('+g+')" aria-label="Play '+title(g)+'">Play</button></p>'
  });openPanel(h)
 }
 function team(){
@@ -181,7 +186,7 @@ function team(){
   groups.forEach(function(a,g){if(wild(g)===animals&&roundDone(g))earned=earned.concat(a)});
   h+='<p>'+(animals?'Animals':'Nature')+' · '+earned.length+' / '+(animals?50:20)+'</p>'+earned.map(function(w){return '<div>'+pic(w)+w+'</div>'}).join('')
  });
- openPanel(h+'<br><button onclick="rounds()">Rounds</button>')
+ openPanel(h)
 }
 if(state.q===5&&state.m===2)finish();else advance()
 </script></html>
