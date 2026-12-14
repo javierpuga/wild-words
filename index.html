@@ -40,7 +40,7 @@ header nav{grid-column:3;justify-self:end}
 </style>
 <main>
 <img id="land" src="paper-meadow.jpg" alt="" aria-hidden="true">
-<header><img class="wordmark" src="letter-tiles-logo.png" alt="Wild Words" width="440" height="217"><nav><button onclick="rounds()">Levels</button> <button onclick="team()">My Team</button><button id="resetProgress" class="reset-progress" onclick="confirmReset()" aria-label="Reset all progress" title="Reset all progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button></nav></header>
+<header><img class="wordmark" src="letter-tiles-logo.png" alt="Wild Words" width="440" height="217"><nav><button onclick="rounds()">Levels</button> <button onclick="team()">Collection</button><button id="resetProgress" class="reset-progress" onclick="confirmReset()" aria-label="Reset all progress" title="Reset all progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button></nav></header>
 <div class="track" id="track"></div><div id="scene"></div>
 <section><h1 id="promptText" aria-live="polite"></h1><div id="choices"></div></section></main>
 <aside id="overlay" style="display:none" onclick="if(event.target===this)closeTeam()"><article id="panel"></article></aside>
@@ -166,7 +166,7 @@ function start(g){
 }
 function finish(){
  var g=state.g,next=(g+1)%groups.length,all=finished();
- var h="<h1>Great Job!</h1><p>You've added these "+(wild(g)?"animals":"nature words")+" to your team:</p>";
+ var h="<h1>Great Job!</h1><p>You've added these to your collection:</p>";
  h+='<div class="prizes">'+groups[g].map(function(w){return '<figure>'+pic(w)+'<figcaption>'+w+'</figcaption></figure>'}).join('')+'</div>';
  if(all)h+='<h1>YOU FINISHED!</h1><p>All 210 challenges complete!</p><button onclick="start(0)">Done</button>';
  else{
@@ -215,7 +215,7 @@ function rounds(){
  });openPanel(h)
 }
 function team(){
- var h='<button class="minor" onclick="closeTeam()">Back</button><h1>My Team</h1>';
+ var h='<button class="minor" onclick="closeTeam()">Back</button><h1>My Collection</h1>';
  [true,false].forEach(function(animals){
   var earned=[];
   groups.forEach(function(a,g){if(wild(g)===animals&&roundDone(g))earned=earned.concat(a)});
