@@ -2,7 +2,7 @@
 
 [Play Wild Words](https://javierpuga.github.io/wild-words/)
 
-Practice 115 pictures across 23 levels. The collection includes 50 animals, 30 nature words, and five words each for Shapes, Body, Food, Vehicles, Locations, Structures, and Space. Nature’s crescent moon and Space’s full moon have separate progress.
+Practice 140 pictures across 28 levels. The collection includes 50 animals, 30 nature words, 20 foods, 10 clothing items, and five words each for Shapes, Body, Vehicles, Locations, Structures, and Space. Nature’s crescent moon and Space’s full moon have separate progress.
 
 Match each picture to a word, choose its final two letters, then fill in a missing middle letter. Missed questions return at the end of the level. Complete all three stages to add the pictures to your collection.
 
