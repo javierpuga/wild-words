@@ -78,7 +78,8 @@ var levels=[
  ['Food','pickle tomato orange salad lemon'],
  ['Food','potato honey donut waffle jelly'],
  ['Clothing','shirt pants shoes gloves jacket'],
- ['Clothing','hat scarf dress watch boots']
+ ['Clothing','hat scarf dress watch boots'],
+ ['Body','leg arm eye hair face']
 ];
 // The picture ID also keys saved answers. Two pictures can teach the same word.
 function readingWord(id){return id==='space-moon'?'moon':id}
@@ -95,6 +96,27 @@ levels.forEach(function(level,g){
  wordsByCategory[category]=wordsByCategory[category].concat(words);
  words.forEach(function(w){categoryForWord[w]=category})
 });
+// The order on screen is separate from the level IDs used by existing saves.
+var playOrder=[
+ 'Animals 1','Nature 1','Vehicles 1',
+ 'Animals 2','Body 1','Food 1',
+ 'Animals 3','Nature 2','Shapes 1',
+ 'Animals 4','Clothing 1','Food 2',
+ 'Animals 5','Nature 3','Body 2',
+ 'Animals 6','Space 1','Nature 4',
+ 'Animals 7','Food 3','Locations 1',
+ 'Animals 8','Nature 5','Clothing 2',
+ 'Animals 9','Structures 1','Food 4',
+ 'Animals 10','Nature 6'
+].map(function(name){return titles.indexOf(name)});
+function nextLevel(g){
+ var index=playOrder.indexOf(g);
+ for(var i=1;i<=playOrder.length;i++){
+  var candidate=playOrder[(index+i)%playOrder.length];
+  if(!roundDone(candidate))return candidate
+ }
+ return playOrder[0]
+}
 var state={version:2,g:0,won:{},queues:{}},key='wilds3stage';
 var pictureId,word,answer,done=false,advanceTimer;
 function el(id){return document.getElementById(id)}
@@ -294,13 +316,12 @@ function start(g){
 }
 function finish(){
  done=true;
- var g=state.g,next=(g+1)%groups.length,all=finished();
+ var g=state.g,all=finished();
  var h="<h1>Great Job!</h1><p>You've added these to your collection:</p>";
  h+='<div class="prizes">'+groups[g].map(function(w){return '<figure>'+pic(w)+'<figcaption>'+readingWord(w)+'</figcaption></figure>'}).join('')+'</div>';
  if(all)h+='<h1>YOU FINISHED!</h1><p>All '+totalQuestions+' challenges complete!</p><button onclick="start(0)">Done</button>';
  else{
-  while(roundDone(next))next=(next+1)%groups.length;
-  h+='<button onclick="start('+next+')">Next level</button>'
+  h+='<button onclick="start('+nextLevel(g)+')">Next level</button>'
  }
  openPanel(h)
 }
@@ -339,8 +360,8 @@ document.addEventListener('keydown',function(event){
 });
 function rounds(){
  var h='<button class="minor" onclick="closeTeam()">Back</button><h1>Pick a level</h1>';
- groups.forEach(function(a,g){
-  var previews=a.map(function(w){
+ playOrder.forEach(function(g){
+  var previews=groups[g].map(function(w){
    return '<img width="548" height="400" loading="lazy" alt="'+readingWord(w)+'" src="'+pictureUrl(w)+'">'
   }).join('');
   var completed=roundDone(g);
