@@ -72,8 +72,11 @@ var levels=[
  ['Nature','seed log web nest lake'],
  ['Nature','acorn cave river shell hill'],
  ['Locations','beach city farm forest desert'],
- ['Structures','house bank school castle bridge']
+ ['Structures','house bank school castle bridge'],
+ ['Space','alien earth rocket space-moon meteor']
 ];
+// The picture ID also keys saved answers. Two pictures can teach the same word.
+function readingWord(id){return id==='space-moon'?'moon':id}
 var categoryCounts={},groups=[],titles=[],categories=[],wordsByCategory={},categoryForWord={};
 levels.forEach(function(level,g){
  var category=level[0],words=level[1].split(' ');
@@ -88,7 +91,7 @@ levels.forEach(function(level,g){
  words.forEach(function(w){categoryForWord[w]=category})
 });
 var state={version:2,g:0,won:{},queues:{}},key='wilds3stage';
-var word,answer,done=false,advanceTimer;
+var pictureId,word,answer,done=false,advanceTimer;
 function el(id){return document.getElementById(id)}
 var orders=[[0,1,2,3,4],[3,2,4,0,1],[2,4,1,3,0]];
 function questionWord(g,id){
@@ -200,7 +203,7 @@ function roundImage(w,priority){
 function showPicture(){
  var group=state.g,scene=el('scene');
  if(imageGroup!==group){roundImages={};imageGroup=group}
- var img=roundImage(word,'high');
+ var img=roundImage(pictureId,'high');
  scene.innerHTML='';
  scene.appendChild(img);
  function warmRound(){
@@ -211,20 +214,20 @@ function showPicture(){
  img.onerror=function(){
   if(scene.firstChild!==img)return;
   scene.innerHTML='<button style="position:relative;top:35%" onclick="showPicture()">Retry picture</button>';
-  delete roundImages[word]
+  delete roundImages[pictureId]
  };
  if(img.complete && img.naturalWidth)warmRound()
 }
 function endings(words){
  var choices=[];
  words.forEach(function(w){
-  var ending=w.slice(-2);
+  var ending=readingWord(w).slice(-2);
   if(ending!==answer&&choices.indexOf(ending)<0)choices.push(ending)
  });
  return choices
 }
 function makeChoices(m){
- var a=groups[state.g],pool=a;
+ var a=groups[state.g],pool=a.map(readingWord);
  if(m===1){
   pool=endings(a);
   if(pool.length<2)pool=endings(wordsByCategory[levels[state.g][0]])
@@ -241,7 +244,8 @@ function show(){
  el('question').className='';
  el('feedback').innerHTML='';
  var item=queue()[0],m=Math.floor(item.id/5);
- word=questionWord(state.g,item.id);
+ pictureId=questionWord(state.g,item.id);
+ word=readingWord(pictureId);
  if(m===2&&item.pos===undefined)item.pos=1+Math.floor(Math.random()*(word.length-2));
  var pos=m===1?word.length-2:item.pos;
  answer=m===1?word.slice(-2):m===2?word[pos]:word;
@@ -263,7 +267,7 @@ function choose(b){
  var pending=queue(),item=pending.shift(),correct=b.textContent===answer;
  el('question').className='responded';
  if(correct){
-  state.won[Math.floor(item.id/5)+word]=true;
+  state.won[Math.floor(item.id/5)+pictureId]=true;
   el('feedback').textContent=word[0].toUpperCase()+word.slice(1)+'!'
  }else{
   item.missed=true;
@@ -287,7 +291,7 @@ function finish(){
  done=true;
  var g=state.g,next=(g+1)%groups.length,all=finished();
  var h="<h1>Great Job!</h1><p>You've added these to your collection:</p>";
- h+='<div class="prizes">'+groups[g].map(function(w){return '<figure>'+pic(w)+'<figcaption>'+w+'</figcaption></figure>'}).join('')+'</div>';
+ h+='<div class="prizes">'+groups[g].map(function(w){return '<figure>'+pic(w)+'<figcaption>'+readingWord(w)+'</figcaption></figure>'}).join('')+'</div>';
  if(all)h+='<h1>YOU FINISHED!</h1><p>All '+totalQuestions+' challenges complete!</p><button onclick="start(0)">Done</button>';
  else{
   while(roundDone(next))next=(next+1)%groups.length;
@@ -332,7 +336,7 @@ function rounds(){
  var h='<button class="minor" onclick="closeTeam()">Back</button><h1>Pick a level</h1>';
  groups.forEach(function(a,g){
   var previews=a.map(function(w){
-   return '<img width="548" height="400" loading="lazy" alt="'+w+'" src="'+pictureUrl(w)+'">'
+   return '<img width="548" height="400" loading="lazy" alt="'+readingWord(w)+'" src="'+pictureUrl(w)+'">'
   }).join('');
   var completed=roundDone(g);
   h+='<p class="row'+(completed?'':' unfinished')+'">'+previews+'<button onclick="start('+g+')" aria-label="Play '+title(g)+'" aria-description="'+(completed?'Completed':'Incomplete')+'">Play</button></p>'
@@ -343,7 +347,7 @@ function team(){
  categories.forEach(function(category){
   var earned=[];
   groups.forEach(function(a,g){if(levels[g][0]===category&&roundDone(g))earned=earned.concat(a)});
-  h+='<p>'+category+' · '+earned.length+' / '+wordsByCategory[category].length+'</p>'+earned.map(function(w){return '<div>'+pic(w)+w+'</div>'}).join('')
+  h+='<p>'+category+' · '+earned.length+' / '+wordsByCategory[category].length+'</p>'+earned.map(function(w){return '<div>'+pic(w)+readingWord(w)+'</div>'}).join('')
  });
  openPanel(h)
 }
