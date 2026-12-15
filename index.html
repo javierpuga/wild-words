@@ -56,7 +56,7 @@ var levels=[
  ['Nature','sun ice fog sky mud'],
  ['Animals','bee ant owl yak eel'],
  ['Animals','duck frog crab fish seal'],
- ['Nature','fire rain rock moon'],
+ ['Nature','fire rain rock moon egg'],
  ['Animals','bear lion goat deer wolf'],
  ['Animals','moth bird mole worm clam'],
  ['Nature','grass water snow wind sand'],
@@ -69,9 +69,10 @@ var levels=[
  ['Body','hand foot ear nose mouth'],
  ['Food','apple bread pizza milk cheese'],
  ['Vehicles','car bus truck train boat'],
- ['Nature','seed log web nest'],
- ['Nature','acorn cave river shell'],
- ['Locations','beach city farm forest desert']
+ ['Nature','seed log web nest lake'],
+ ['Nature','acorn cave river shell hill'],
+ ['Locations','beach city farm forest desert'],
+ ['Structures','house bank school castle bridge']
 ];
 var categoryCounts={},groups=[],titles=[],categories=[],wordsByCategory={},categoryForWord={};
 levels.forEach(function(level,g){
@@ -86,7 +87,7 @@ levels.forEach(function(level,g){
  wordsByCategory[category]=wordsByCategory[category].concat(words);
  words.forEach(function(w){categoryForWord[w]=category})
 });
-var state={g:0,won:{},queues:{}},key='wilds3stage';
+var state={version:2,g:0,won:{},queues:{}},key='wilds3stage';
 var word,answer,done=false,advanceTimer;
 function el(id){return document.getElementById(id)}
 var orders=[[0,1,2,3,4],[3,2,4,0,1],[2,4,1,3,0]];
@@ -110,13 +111,31 @@ function restoreLevels(old){
  state.won=old.won;
  if(old.queues){
   state.queues=old.queues;
-  // Star moved from Nature 2 to Shapes. Keep earned answers and pending retries.
-  var nature=state.queues[5];
-  if(nature)state.queues[5]=nature.filter(function(item){
-   if(!questionWord(5,item.id))return false;
-   if(item.options&&(item.options.indexOf('star')>=0||item.options.indexOf('ar')>=0))delete item.options;
-   return true
+  if(old.version===2)return;
+  // Older versions had star or an empty slot in Nature 2, and four
+  // pictures in Nature 5 and 6. Never reuse old options for a new picture.
+  [5,18,19].forEach(function(g){
+   var pending=state.queues[g];
+   if(!pending)return;
+   var words=groups[g],added=words[4];
+   var completed=words.slice(0,4).every(function(w){
+    return state.won['0'+w]&&state.won['1'+w]&&state.won['2'+w]
+   })&&!pending.length;
+   if(completed){
+    for(var m=0;m<3;m++)state.won[m+added]=true;
+    return
+   }
+   var keep=pending.filter(function(item){
+    if(questionWord(g,item.id)===added)return false;
+    if(g===5&&item.options&&(item.options.indexOf('star')>=0||item.options.indexOf('ar')>=0))delete item.options;
+    return true
+   });
+   var fresh=newQueue(g).filter(function(item){return questionWord(g,item.id)===added});
+   var remaining=keep.filter(function(item){return !item.missed});
+   remaining=remaining.concat(fresh).sort(function(a,b){return a.id-b.id});
+   state.queues[g]=remaining.concat(keep.filter(function(item){return item.missed}))
   });
+  // Keep credit for star in Shapes if it was previously earned in Nature.
   if(!state.queues[14]&&(state.won['0star']||state.won['1star']||state.won['2star'])){
    state.queues[14]=newQueue(14).filter(function(item){
     return !state.won[Math.floor(item.id/5)+questionWord(14,item.id)]
@@ -293,7 +312,7 @@ function cancelReset(){
  el('resetProgress').focus()
 }
 function resetProgress(){
- var fresh={g:0,won:{},queues:{}};
+ var fresh={version:2,g:0,won:{},queues:{}};
  try{
   localStorage.setItem(key,JSON.stringify(fresh));
   localStorage.removeItem('wilds50')
