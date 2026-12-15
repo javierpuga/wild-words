@@ -30,8 +30,12 @@ article .reset-dialog{background:none;border:0;box-shadow:none;padding:0;margin:
 .track-label{white-space:nowrap}
 .track-dots{display:flex;align-items:center;gap:clamp(3px,1vw,8px)}
 .track-dot{display:block;flex:none;width:clamp(8px,2.4vw,15px);height:clamp(8px,2.4vw,15px);border:1px solid #9ab6a0;border-radius:49% 47% 48% 51%;background:#d7e5ce;box-shadow:0 1px 0 #526c552e}
-.track-dot.completed{background:#e7ad52;border-color:#ac6c31;box-shadow:0 2px 0 #ad6e405c}
+.track-dot.completed{background:#ffda49;border-color:#bf8f24;box-shadow:0 2px 0 #ad6e405c}
+.track-dot.missed{background:#ef8c45;border-color:#b95b27;box-shadow:0 2px 0 #ad6e405c}
 .track-dot.current{outline:1px solid #315f51;outline-offset:1px}
+#question.responded #promptText,#question.responded #choices{visibility:hidden}
+#feedback{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:44px;font-size:clamp(32px,7vh,60px)}
+#feedback svg{display:block;width:72px;height:72px;max-height:75%}
 @media(max-width:620px){.track{gap:8px;padding:8px 9px;font-size:13px;margin-top:2vh}}
 header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:8px}
 .wordmark{display:block;grid-column:2;justify-self:center;width:min(165px,33vw);height:auto}
@@ -42,28 +46,49 @@ header nav{grid-column:3;justify-self:end}
 <img id="land" src="paper-meadow.jpg" alt="" aria-hidden="true">
 <header><img class="wordmark" src="letter-tiles-logo.png" alt="Wild Words" width="440" height="217"><nav><button onclick="rounds()">Levels</button> <button onclick="team()">Collection</button><button id="resetProgress" class="reset-progress" onclick="confirmReset()" aria-label="Reset all progress" title="Reset all progress"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button></nav></header>
 <div class="track" id="track"></div><div id="scene"></div>
-<section><h1 id="promptText" aria-live="polite"></h1><div id="choices"></div></section></main>
+<section id="question"><h1 id="promptText" aria-live="polite"></h1><div id="choices"></div><div id="feedback" role="status"></div></section></main>
 <aside id="overlay" style="display:none" onclick="if(event.target===this)closeTeam()"><article id="panel"></article></aside>
 <script>
 var groups=['bat cat fox dog pig','fly hen rat cow ram','sun ice fog sky mud','bee ant owl yak eel','duck frog crab fish seal','fire rain rock moon star','bear lion goat deer wolf','moth bird mole worm clam','grass water snow wind sand','panda tiger shark koala horse','sheep mouse hippo otter skunk','cloud wave leaf tree flower','whale zebra snail snake eagle','monkey rabbit turtle parrot spider'].map(function(x){return x.split(' ')});
-var nature=[2,5,8,11],pets=[],types=[],state={g:0,m:0,q:0,won:{}},key='wilds3stage',word,answer,done=false;
+var nature=[2,5,8,11],pets=[],types=[],state={g:0,won:{},queues:{}},key='wilds3stage';
+var word,answer,done=false,advanceTimer;
 function el(id){return document.getElementById(id)}
 function wild(g){return nature.indexOf(g)<0}
 groups.forEach(function(a,g){if(wild(g))pets=pets.concat(a);else types=types.concat(a)});
 var orders=[[0,1,2,3,4],[3,2,4,0,1],[2,4,1,3,0]];
-function resume(g){
- for(var m=0;m<3;m++)for(var q=0;q<5;q++)
-  if(!state.won[m+groups[g][orders[m][q]]])return [m,q];
- return [0,0]
+function questionWord(g,id){
+ return groups[g][orders[Math.floor(id/5)][id%5]]
+}
+// Each dot has a stable ID. Unseen questions stay ahead of the retry queue.
+function newQueue(){
+ var list=[];
+ for(var id=0;id<15;id++)list.push({id:id});
+ return list
+}
+function queue(){return state.queues[state.g]}
+function restoreLevels(old){
+ state.g=groups[old.g]?old.g:0;
+ state.won=old.won;
+ if(old.queues){state.queues=old.queues;return}
+ // Older saves recorded correct answers by stage and word.
+ groups.forEach(function(a,g){
+  var remaining=newQueue().filter(function(item){
+   return !state.won[Math.floor(item.id/5)+questionWord(g,item.id)]
+  });
+  if(!remaining.length&&g===state.g&&typeof old.m==='number'){
+   remaining=newQueue().slice(old.m*5+old.q)
+  }
+  if(remaining.length<15)state.queues[g]=remaining
+ })
 }
 try{
  var old=JSON.parse(localStorage.getItem(key)||'null');
- if(old&&old.won)state=old;
+ if(old&&old.won)restoreLevels(old);
  else{
   var legacy=JSON.parse(localStorage.getItem('wilds50'));
   if(legacy&&legacy.won){
    pets.concat(types).forEach(function(w){if(legacy.won['0'+w])state.won['0'+w]=true});
-   state.g=legacy.g;var place=resume(state.g);state.m=place[0];state.q=place[1]
+   restoreLevels({g:legacy.g,won:state.won})
   }
  }
 }catch(e){}
@@ -72,12 +97,14 @@ function pictureUrl(w){return 'paper/'+w+'.png'+(types.indexOf(w)>=0?'?v=clean-n
 function pic(w){return '<img alt="" src="'+pictureUrl(w)+'">'}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function title(g){return (wild(g)?'Animals ':'Nature ')+(wild(g)?g+1-nature.filter(function(v){return v<g}).length:nature.indexOf(g)+1)}
-function progress(correctInStage){
- var completed=state.m*5+correctInStage;
+function progress(){
+ var pending=queue(),completed=15-pending.length,byId=[];
+ pending.forEach(function(item){byId[item.id]=item});
  var category=title(state.g);
  var dots='';
  for(var index=0;index<15;index++){
-  var status=index<completed?' completed':index===completed?' current':'';
+  var item=byId[index],status=!item?' completed':item.missed?' missed':'';
+  if(item&&item===pending[0]&&!done)status+=' current';
   dots+='<span class="track-dot'+status+'" aria-hidden="true"></span>';
  }
  el('track').innerHTML='<span class="track-label">'+category+'</span><span class="track-dots" role="progressbar" aria-label="'+category+' progress" aria-valuemin="0" aria-valuemax="15" aria-valuenow="'+completed+'">'+dots+'</span>'
@@ -120,19 +147,8 @@ function endings(words){
  });
  return choices
 }
-function show(){
- done=false;
- var a=groups[state.g],m=state.m;
- word=a[orders[m][state.q]];
- var pos=m===1?word.length-2:1+Math.floor(Math.random()*(word.length-2));
- answer=m===1?word.slice(-2):m===2?word[pos]:word;
- progress(state.q);showPicture();
- var prompt=el('promptText'),blank='<span class="blank" role="img" aria-label="missing letter"></span>';
- prompt.className=m?'spelling':'';
- if(m===1)prompt.innerHTML=word.slice(0,pos)+blank+blank;
- else if(m===2)prompt.innerHTML=word.slice(0,pos)+blank+word.slice(pos+1);
- else prompt.textContent='Tap the matching word.';
- var pool=a;
+function makeChoices(m){
+ var a=groups[state.g],pool=a;
  if(m===1){
   pool=endings(a);
   if(pool.length<2)pool=endings(wild(state.g)?pets:types)
@@ -140,31 +156,59 @@ function show(){
  if(m===2)pool=('aeiou'.indexOf(answer)>=0?'aeiou':'bcdfghjklmnprstvwxyz').split('');
  var opts=shuffle(pool.filter(function(x){return x!==answer})).slice(0,2);
  opts.push(answer);
- el('choices').className=!m&&opts.some(function(x){return x.length>=5})?'long':'';
- el('choices').innerHTML=shuffle(opts).map(function(x){return '<button onclick="choose(this)">'+x+'</button>'}).join('')
+ return shuffle(opts)
+}
+function show(){
+ clearTimeout(advanceTimer);
+ if(!queue().length){finish();return}
+ done=false;
+ el('question').className='';
+ el('feedback').innerHTML='';
+ var item=queue()[0],m=Math.floor(item.id/5);
+ word=questionWord(state.g,item.id);
+ if(m===2&&item.pos===undefined)item.pos=1+Math.floor(Math.random()*(word.length-2));
+ var pos=m===1?word.length-2:item.pos;
+ answer=m===1?word.slice(-2):m===2?word[pos]:word;
+ if(!item.options){item.options=makeChoices(m);save()}
+ progress();showPicture();
+ var prompt=el('promptText'),blank='<span class="blank" role="img" aria-label="missing letter"></span>';
+ prompt.className=m?'spelling':'';
+ if(m===1)prompt.innerHTML=word.slice(0,pos)+blank+blank;
+ else if(m===2)prompt.innerHTML=word.slice(0,pos)+blank+word.slice(pos+1);
+ else prompt.textContent='Tap the matching word.';
+ el('choices').className=!m&&item.options.some(function(x){return x.length>=5})?'long':'';
+ el('choices').innerHTML=item.options.map(function(x){return '<button onclick="choose(this)">'+x+'</button>'}).join('')
 }
 function roundDone(g){return groups[g].every(function(w){return state.won['0'+w]&&state.won['1'+w]&&state.won['2'+w]})}
 function finished(){return groups.every(function(a,g){return roundDone(g)})}
 function choose(b){
  if(done)return;
- if(b.textContent!==answer){b.disabled=true;if(!state.m)el('promptText').textContent='Try again. You can do it!';return}
- done=true;state.won[state.m+word]=true;state.q++;progress(state.q);save();
- el('promptText').className='';
- el('promptText').textContent=word[0].toUpperCase()+word.slice(1)+'!';
- if(state.q===5&&state.m===2){el('choices').innerHTML='';finish();return}
- var label='Next';
- el('choices').innerHTML='<button class="next" onclick="advance()">'+label+'</button>'
+ done=true;
+ var pending=queue(),item=pending.shift(),correct=b.textContent===answer;
+ el('question').className='responded';
+ if(correct){
+  state.won[Math.floor(item.id/5)+word]=true;
+  el('feedback').textContent=word[0].toUpperCase()+word.slice(1)+'!'
+ }else{
+  item.missed=true;
+  var previous=item.options.join('|');
+  shuffle(item.options);
+  if(item.options.join('|')===previous)item.options.push(item.options.shift());
+  pending.push(item);
+  el('feedback').innerHTML='<svg viewBox="0 0 72 72" role="img" aria-label="Incorrect"><circle cx="36" cy="38" r="33" fill="#96392e"/><circle cx="36" cy="34" r="33" fill="#d44f3e"/><path d="M24 22l24 24M48 22L24 46" fill="none" stroke="#fff9e9" stroke-width="9" stroke-linecap="round"/></svg>'
+ }
+ progress();save();
+ advanceTimer=setTimeout(show,900)
 }
-function advance(){
- if(state.q===5){state.m++;state.q=0;save()}
- show()
-}
-function openPanel(html){el('panel').innerHTML=html;el('panel').scrollTop=0;el('overlay').style.display='flex'}
+function openPanel(html){clearTimeout(advanceTimer);el('panel').innerHTML=html;el('panel').scrollTop=0;el('overlay').style.display='flex'}
 function start(g){
- state.g=g;state.m=0;state.q=0;save();
+ state.g=g;
+ if(!queue()||!queue().length)state.queues[g]=newQueue();
+ save();
  el('overlay').style.display='none';show()
 }
 function finish(){
+ done=true;
  var g=state.g,next=(g+1)%groups.length,all=finished();
  var h="<h1>Great Job!</h1><p>You've added these to your collection:</p>";
  h+='<div class="prizes">'+groups[g].map(function(w){return '<figure>'+pic(w)+'<figcaption>'+w+'</figcaption></figure>'}).join('')+'</div>';
@@ -175,7 +219,11 @@ function finish(){
  }
  openPanel(h)
 }
-function closeTeam(){if(resetOpen){cancelReset();return}if(state.q===5&&state.m===2)finish();else el('overlay').style.display='none'}
+function closeTeam(){
+ if(resetOpen){cancelReset();return}
+ el('overlay').style.display='none';
+ if(done)show()
+}
 var resetOpen=false;
 function confirmReset(){
  resetOpen=true;
@@ -184,11 +232,11 @@ function confirmReset(){
 }
 function cancelReset(){
  resetOpen=false;
- el('overlay').style.display='none';
+ closeTeam();
  el('resetProgress').focus()
 }
 function resetProgress(){
- var fresh={g:0,m:0,q:0,won:{}};
+ var fresh={g:0,won:{},queues:{}};
  try{
   localStorage.setItem(key,JSON.stringify(fresh));
   localStorage.removeItem('wilds50')
@@ -198,8 +246,8 @@ function resetProgress(){
   return
  }
  state=fresh;
- cancelReset();
- show()
+ resetOpen=false;
+ start(0)
 }
 document.addEventListener('keydown',function(event){
  if(resetOpen&&event.key==='Escape')cancelReset()
@@ -223,5 +271,6 @@ function team(){
  });
  openPanel(h)
 }
-if(state.q===5&&state.m===2)finish();else advance()
+if(!queue())state.queues[state.g]=newQueue();
+show()
 </script></html>
