@@ -79,7 +79,7 @@ var levels=[
  ['Food','potato honey donut waffle jelly'],
  ['Clothing','shirt pants shoes gloves jacket'],
  ['Clothing','hat scarf dress watch boots'],
- ['Body','leg arm eye hair face']
+ ['Body','leg arm eye hair tooth']
 ];
 // The picture ID also keys saved answers. Two pictures can teach the same word.
 function readingWord(id){return id==='space-moon'?'moon':id}
@@ -117,7 +117,7 @@ function nextLevel(g){
  }
  return playOrder[0]
 }
-var state={version:2,g:0,won:{},queues:{}},key='wilds3stage';
+var state={version:3,g:0,won:{},queues:{}},key='wilds3stage';
 var pictureId,word,answer,done=false,advanceTimer;
 function el(id){return document.getElementById(id)}
 var orders=[[0,1,2,3,4],[3,2,4,0,1],[2,4,1,3,0]];
@@ -136,12 +136,33 @@ function newQueue(g){
  return slots[g].map(function(id){return {id:id}})
 }
 function queue(){return state.queues[state.g]}
+// Body 2 still uses the same question IDs. Preserve earned dots and retry order.
+function replaceFace(old){
+ for(var stage=0;stage<3;stage++){
+  if(old.won[stage+'face'])old.won[stage+'tooth']=true;
+  delete old.won[stage+'face']
+ }
+ var body=titles.indexOf('Body 2');
+ var pending=old.queues&&old.queues[body];
+ if(!pending)return;
+ pending.forEach(function(item){
+  if(questionWord(body,item.id)==='tooth'){
+   delete item.pos;
+   delete item.options
+  }else if(item.options){
+   item.options=item.options.map(function(s){
+    return s==='face'?'tooth':s==='ce'?'th':s
+   })
+  }
+ })
+}
 function restoreLevels(old){
+ if(!old.version||old.version<3)replaceFace(old);
  state.g=groups[old.g]?old.g:0;
  state.won=old.won;
  if(old.queues){
   state.queues=old.queues;
-  if(old.version===2)return;
+  if(old.version>=2)return;
   // Older versions had star or an empty slot in Nature 2, and four
   // pictures in Nature 5 and 6. Never reuse old options for a new picture.
   [5,18,19].forEach(function(g){
@@ -342,7 +363,7 @@ function cancelReset(){
  el('resetProgress').focus()
 }
 function resetProgress(){
- var fresh={version:2,g:0,won:{},queues:{}};
+ var fresh={version:3,g:0,won:{},queues:{}};
  try{
   localStorage.setItem(key,JSON.stringify(fresh));
   localStorage.removeItem('wilds50')
