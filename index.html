@@ -49,36 +49,90 @@ header nav{grid-column:3;justify-self:end}
 <section id="question"><h1 id="promptText" aria-live="polite"></h1><div id="choices"></div><div id="feedback" role="status"></div></section></main>
 <aside id="overlay" style="display:none" onclick="if(event.target===this)closeTeam()"><article id="panel"></article></aside>
 <script>
-var groups=['bat cat fox dog pig','fly hen rat cow ram','sun ice fog sky mud','bee ant owl yak eel','duck frog crab fish seal','fire rain rock moon star','bear lion goat deer wolf','moth bird mole worm clam','grass water snow wind sand','panda tiger shark koala horse','sheep mouse hippo otter skunk','cloud wave leaf tree flower','whale zebra snail snake eagle','monkey rabbit turtle parrot spider'].map(function(x){return x.split(' ')});
-var nature=[2,5,8,11],pets=[],types=[],state={g:0,won:{},queues:{}},key='wilds3stage';
+// Append new levels to keep saved queue indexes and question IDs stable.
+var levels=[
+ ['Animals','bat cat fox dog pig'],
+ ['Animals','fly hen rat cow ram'],
+ ['Nature','sun ice fog sky mud'],
+ ['Animals','bee ant owl yak eel'],
+ ['Animals','duck frog crab fish seal'],
+ ['Nature','fire rain rock moon'],
+ ['Animals','bear lion goat deer wolf'],
+ ['Animals','moth bird mole worm clam'],
+ ['Nature','grass water snow wind sand'],
+ ['Animals','panda tiger shark koala horse'],
+ ['Animals','sheep mouse hippo otter skunk'],
+ ['Nature','cloud wave leaf tree flower'],
+ ['Animals','whale zebra snail snake eagle'],
+ ['Animals','monkey rabbit turtle parrot spider'],
+ ['Shapes','circle square heart oval star'],
+ ['Body','hand foot ear nose mouth'],
+ ['Food','apple bread pizza milk cheese'],
+ ['Vehicles','car bus truck train boat'],
+ ['Nature','seed log web nest'],
+ ['Nature','acorn cave river shell'],
+ ['Locations','beach city farm forest desert']
+];
+var categoryCounts={},groups=[],titles=[],categories=[],wordsByCategory={},categoryForWord={};
+levels.forEach(function(level,g){
+ var category=level[0],words=level[1].split(' ');
+ if(!wordsByCategory[category]){
+  categories.push(category);
+  categoryCounts[category]=0;
+  wordsByCategory[category]=[]
+ }
+ groups[g]=words;
+ titles[g]=category+' '+(++categoryCounts[category]);
+ wordsByCategory[category]=wordsByCategory[category].concat(words);
+ words.forEach(function(w){categoryForWord[w]=category})
+});
+var state={g:0,won:{},queues:{}},key='wilds3stage';
 var word,answer,done=false,advanceTimer;
 function el(id){return document.getElementById(id)}
-function wild(g){return nature.indexOf(g)<0}
-groups.forEach(function(a,g){if(wild(g))pets=pets.concat(a);else types=types.concat(a)});
 var orders=[[0,1,2,3,4],[3,2,4,0,1],[2,4,1,3,0]];
 function questionWord(g,id){
  return groups[g][orders[Math.floor(id/5)][id%5]]
 }
 // Each dot has a stable ID. Unseen questions stay ahead of the retry queue.
-function newQueue(){
- var list=[];
- for(var id=0;id<15;id++)list.push({id:id});
- return list
+// Keep the original slot IDs so shorter levels can read five-word saves.
+var slots=groups.map(function(words,g){
+ var ids=[];
+ for(var id=0;id<15;id++)if(questionWord(g,id))ids.push(id);
+ return ids
+});
+var totalQuestions=slots.reduce(function(sum,ids){return sum+ids.length},0);
+function newQueue(g){
+ return slots[g].map(function(id){return {id:id}})
 }
 function queue(){return state.queues[state.g]}
 function restoreLevels(old){
  state.g=groups[old.g]?old.g:0;
  state.won=old.won;
- if(old.queues){state.queues=old.queues;return}
+ if(old.queues){
+  state.queues=old.queues;
+  // Star moved from Nature 2 to Shapes. Keep earned answers and pending retries.
+  var nature=state.queues[5];
+  if(nature)state.queues[5]=nature.filter(function(item){
+   if(!questionWord(5,item.id))return false;
+   if(item.options&&(item.options.indexOf('star')>=0||item.options.indexOf('ar')>=0))delete item.options;
+   return true
+  });
+  if(!state.queues[14]&&(state.won['0star']||state.won['1star']||state.won['2star'])){
+   state.queues[14]=newQueue(14).filter(function(item){
+    return !state.won[Math.floor(item.id/5)+questionWord(14,item.id)]
+   })
+  }
+  return
+ }
  // Older saves recorded correct answers by stage and word.
  groups.forEach(function(a,g){
-  var remaining=newQueue().filter(function(item){
+  var remaining=newQueue(g).filter(function(item){
    return !state.won[Math.floor(item.id/5)+questionWord(g,item.id)]
   });
   if(!remaining.length&&g===state.g&&typeof old.m==='number'){
-   remaining=newQueue().slice(old.m*5+old.q)
+   remaining=newQueue(g).filter(function(item){return item.id>=old.m*5+old.q})
   }
-  if(remaining.length<15)state.queues[g]=remaining
+  if(remaining.length<slots[g].length)state.queues[g]=remaining
  })
 }
 try{
@@ -87,27 +141,30 @@ try{
  else{
   var legacy=JSON.parse(localStorage.getItem('wilds50'));
   if(legacy&&legacy.won){
-   pets.concat(types).forEach(function(w){if(legacy.won['0'+w])state.won['0'+w]=true});
+   Object.keys(categoryForWord).forEach(function(w){if(legacy.won['0'+w])state.won['0'+w]=true});
    restoreLevels({g:legacy.g,won:state.won})
   }
  }
 }catch(e){}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
-function pictureUrl(w){return 'paper/'+w+'.png'+(types.indexOf(w)>=0?'?v=clean-nature':'?v=paper-animals')}
+function pictureUrl(w){
+ var category=categoryForWord[w];
+ return 'paper/'+w+'.png'+(category==='Nature'||w==='star'?'?v=clean-nature':category==='Animals'?'?v=paper-animals':'')
+}
 function pic(w){return '<img alt="" src="'+pictureUrl(w)+'">'}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function title(g){return (wild(g)?'Animals ':'Nature ')+(wild(g)?g+1-nature.filter(function(v){return v<g}).length:nature.indexOf(g)+1)}
+function title(g){return titles[g]}
 function progress(){
- var pending=queue(),completed=15-pending.length,byId=[];
+ var pending=queue(),ids=slots[state.g],completed=ids.length-pending.length,byId=[];
  pending.forEach(function(item){byId[item.id]=item});
  var category=title(state.g);
  var dots='';
- for(var index=0;index<15;index++){
-  var item=byId[index],status=!item?' completed':item.missed?' missed':'';
+ for(var index=0;index<ids.length;index++){
+  var item=byId[ids[index]],status=!item?' completed':item.missed?' missed':'';
   if(item&&item===pending[0]&&!done)status+=' current';
   dots+='<span class="track-dot'+status+'" aria-hidden="true"></span>';
  }
- el('track').innerHTML='<span class="track-label">'+category+'</span><span class="track-dots" role="progressbar" aria-label="'+category+' progress" aria-valuemin="0" aria-valuemax="15" aria-valuenow="'+completed+'">'+dots+'</span>'
+ el('track').innerHTML='<span class="track-label">'+category+'</span><span class="track-dots" role="progressbar" aria-label="'+category+' progress" aria-valuemin="0" aria-valuemax="'+ids.length+'" aria-valuenow="'+completed+'">'+dots+'</span>'
 }
 var roundImages={},imageGroup=-1;
 function roundImage(w,priority){
@@ -151,7 +208,7 @@ function makeChoices(m){
  var a=groups[state.g],pool=a;
  if(m===1){
   pool=endings(a);
-  if(pool.length<2)pool=endings(wild(state.g)?pets:types)
+  if(pool.length<2)pool=endings(wordsByCategory[levels[state.g][0]])
  }
  if(m===2)pool=('aeiou'.indexOf(answer)>=0?'aeiou':'bcdfghjklmnprstvwxyz').split('');
  var opts=shuffle(pool.filter(function(x){return x!==answer})).slice(0,2);
@@ -203,7 +260,7 @@ function choose(b){
 function openPanel(html){clearTimeout(advanceTimer);el('panel').innerHTML=html;el('panel').scrollTop=0;el('overlay').style.display='flex'}
 function start(g){
  state.g=g;
- if(!queue()||!queue().length)state.queues[g]=newQueue();
+ if(!queue()||!queue().length)state.queues[g]=newQueue(g);
  save();
  el('overlay').style.display='none';show()
 }
@@ -212,7 +269,7 @@ function finish(){
  var g=state.g,next=(g+1)%groups.length,all=finished();
  var h="<h1>Great Job!</h1><p>You've added these to your collection:</p>";
  h+='<div class="prizes">'+groups[g].map(function(w){return '<figure>'+pic(w)+'<figcaption>'+w+'</figcaption></figure>'}).join('')+'</div>';
- if(all)h+='<h1>YOU FINISHED!</h1><p>All 210 challenges complete!</p><button onclick="start(0)">Done</button>';
+ if(all)h+='<h1>YOU FINISHED!</h1><p>All '+totalQuestions+' challenges complete!</p><button onclick="start(0)">Done</button>';
  else{
   while(roundDone(next))next=(next+1)%groups.length;
   h+='<button onclick="start('+next+')">Next level</button>'
@@ -264,13 +321,13 @@ function rounds(){
 }
 function team(){
  var h='<button class="minor" onclick="closeTeam()">Back</button><h1>My Collection</h1>';
- [true,false].forEach(function(animals){
+ categories.forEach(function(category){
   var earned=[];
-  groups.forEach(function(a,g){if(wild(g)===animals&&roundDone(g))earned=earned.concat(a)});
-  h+='<p>'+(animals?'Animals':'Nature')+' · '+earned.length+' / '+(animals?50:20)+'</p>'+earned.map(function(w){return '<div>'+pic(w)+w+'</div>'}).join('')
+  groups.forEach(function(a,g){if(levels[g][0]===category&&roundDone(g))earned=earned.concat(a)});
+  h+='<p>'+category+' · '+earned.length+' / '+wordsByCategory[category].length+'</p>'+earned.map(function(w){return '<div>'+pic(w)+w+'</div>'}).join('')
  });
  openPanel(h)
 }
-if(!queue())state.queues[state.g]=newQueue();
+if(!queue())state.queues[state.g]=newQueue(state.g);
 show()
 </script></html>
